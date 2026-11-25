@@ -34,6 +34,9 @@ label{display:block;color:var(--mu);font-size:12.5px;margin:4px 0}
 :focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 @media(max-width:820px){body{flex-direction:column}aside{width:100%;max-height:none;position:static;border:0}canvas{max-height:70vh}}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.brand img{border-radius:10px}.brand b{font:600 15px Jost;color:var(--tx)}
+.chips button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 4px}
+.chips button canvas{width:100%;height:auto;max-width:none;max-height:none;box-shadow:none;cursor:pointer;border-radius:3px}
+.chips button span{font-size:12px;line-height:1.2;text-align:center}
 </style>
 </head>
 <body>
@@ -186,7 +189,12 @@ noir:['Bingkai hitam',(w,h)=>({c:[{x:w*.207,y:h*.129,w:w*.586,h:h*.658,f:1}],t:[
 edit6:['Editorial 6',(w,h)=>({d:[[w*.368,h*.077,w*.26,h*.004,'txt'],[w*.368,h*.925,w*.26,h*.004,'txt']],c:grid(3,2,w*.131,h*.157,w*.738,h*.543,w*.0105),t:[['title',w/2,h*.775,.058,w*.6,0,'center','font']],qp:[[w*.082,h*.808,w*.84,w*.0175,S.txt,'left',1]]}),{bg:'#ffffff',txt:'#0a0a0a',font:'Bodoni Moda',bfont:'EB Garamond',qfont:'EB Garamond',ls:0}],
 poster:['Poster teks',(w,h)=>({c:[{x:0,y:0,w,h}],t:[['title',w*.095,h*.145,.062,w*.7,0,'left','font',S.txt],['sub',w*.79,h*.125,.03,w*.2,0,'left','font',S.txt],['foot',w*.095,h*.9,.052,w*.4,0,'left','font',S.txt]],qp:[[w*.095,h*.235,w*.48,w*.0135,S.txt,'left',1]]}),{bg:'#000000',txt:'#ffffff',font:'Bodoni Moda',bfont:'EB Garamond',qfont:'EB Garamond',ls:0}],
 ruang:['Ruang teks',(w,h)=>{const pw=w*.246,ph=h*.276,P=(x,y)=>({x:w*x,y:h*y,w:pw,h:ph});return{c:[P(.456,.072),P(.716,.072),P(.085,.363),P(.345,.363),P(.457,.654),P(.719,.654)],t:[['sub',w*.245,h*.075,.0115,w*.35,0,'center','bfont',S.txt],['title',w*.245,h*.19,.03,w*.4,0,'center','font',S.txt],['foot',w*.245,h*.295,.0105,w*.35,0,'center','bfont',S.txt]],qp:[[w*.8,h*.5,w*.27,w*.0112,S.txt,'center',0],[w*.25,h*.83,w*.3,w*.0112,S.txt,'center',0,2]]}},{bg:'#2a0000',txt:'#f6ece6',font:'Bodoni Moda',bfont:'EB Garamond',qfont:'EB Garamond',ls:0}],
-hijau:['Dua foto + kutipan',(w,h)=>({d:[[w*.3,h*.852,w*.405,h*.0012,'txt']],c:[{x:w*.08,y:h*.269,w:w*.411,h:h*.462},{x:w*.51,y:h*.269,w:w*.411,h:h*.462}],t:[['title',w/2,h*.812,.058,w*.6,0,'center','font']],qp:[[w*.5,h*.868,w*.62,w*.0175,S.txt,'center',1]]}),{bg:'#3e4a31',txt:'#f4f1ea',font:'Bodoni Moda',bfont:'EB Garamond',qfont:'EB Garamond',ls:0}]
+hijau:['Dua foto + kutipan',(w,h)=>({d:[[w*.3,h*.852,w*.405,h*.0012,'txt']],c:[{x:w*.08,y:h*.269,w:w*.411,h:h*.462},{x:w*.51,y:h*.269,w:w*.411,h:h*.462}],t:[['title',w/2,h*.812,.058,w*.6,0,'center','font']],qp:[[w*.5,h*.868,w*.62,w*.0175,S.txt,'center',1]]}),{bg:'#3e4a31',txt:'#f4f1ea',font:'Bodoni Moda',bfont:'EB Garamond',qfont:'EB Garamond',ls:0}],
+v3:['Tumpuk 3',(w,h)=>({c:grid(1,3,0,0,w,h,w*.004),t:[]}),{bg:'#ffffff'}],
+v4:['Tumpuk 4',(w,h)=>({c:grid(1,4,0,0,w,h,w*.004),t:[]}),{bg:'#ffffff'}],
+h2:['Kiri kanan',(w,h)=>({c:grid(2,1,0,0,w,h,w*.004),t:[]}),{bg:'#ffffff'}],
+b21:['1 besar + 2',(w,h)=>({c:[{x:0,y:0,w,h:h*.6-w*.002},...grid(2,1,0,h*.6+w*.002,w,h*.4-w*.002,w*.004)],t:[]}),{bg:'#ffffff'}],
+b12:['2 + 1 lebar',(w,h)=>({c:[...grid(2,1,0,0,w,h*.4-w*.002,w*.004),{x:0,y:h*.4+w*.002,w,h:h*.6-w*.002}],t:[]}),{bg:'#ffffff'}]
 };
 
 LAY.g4a=['Slideshow 4',LAY.g4[1]];
@@ -346,9 +354,35 @@ const fopt=f=>'<option style="font-family:\''+f+'\',serif">'+f+'</option>';
 $('fall').onchange=e=>S.fall=e.target.checked;
 $('zoom').oninput=e=>cells[sel].zoom=+e.target.value;
 
+function thumb(k){
+  const v=LAY[k],P=v[2]||{},pn=P.pano>1?P.pano:0,W=(pn||1)*96,H=120,c=document.createElement('canvas');
+  c.width=W;c.height=H;const x=c.getContext('2d'),sp=S.pano;S.pano=pn;
+  let L;try{L=v[1](W,H)}catch(e){L={c:[],t:[]}}S.pano=sp;
+  const bg=P.bg||S.bg,tc=P.txt||'#e9e5d8',shp=P.shape||S.shape,fcol=P.fc||S.fc,fwv=P.fw!=null?P.fw:S.fw,bst=P.bstyle||S.bstyle;
+  const PAL=['#8b9b8d','#bba88e','#7f8ba3','#c7b8a8','#9aa89c','#ab949c','#a3b0b8','#c2a99a','#8e9a86'];
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  (L.d||[]).forEach(([dx,dy,dw,dh,col])=>{x.fillStyle=col=='bg'?bg:col=='txt'?tc:col;x.fillRect(dx,dy,dw,dh)});
+  const rnd=shp=='oval'||shp=='circle'||shp=='heart';
+  const ell=(r,d)=>{x.beginPath();x.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2+d,r.h/2+d,0,0,7)};
+  (L.c||[]).forEach((r,i)=>{
+    const th=fwv*r.w;
+    if(r.f&&bst!='none'){x.fillStyle=fcol;if(rnd){ell(r,th);x.fill()}else x.fillRect(r.x-th,r.y-th,r.w+2*th,r.h+2*th)}
+    x.save();
+    if(r.f&&rnd){ell(r,0)}else{x.beginPath();x.rect(r.x,r.y,r.w,r.h)}
+    x.clip();
+    if(r.q){x.fillStyle=QC[r.q][0];x.fillRect(r.x,r.y,r.w,r.h);x.fillStyle=QC[r.q][1];[.4,.55].forEach(f=>x.fillRect(r.x+r.w*.2,r.y+r.h*f,r.w*.6,1.5))}
+    else{const g=x.createLinearGradient(r.x,r.y,r.x+r.w,r.y+r.h);g.addColorStop(0,PAL[i%9]);g.addColorStop(1,PAL[(i+4)%9]);x.fillStyle=g;x.fillRect(r.x,r.y,r.w,r.h)}
+    x.restore();
+  });
+  x.fillStyle=tc;x.globalAlpha=.85;
+  (L.t||[]).forEach(([kk,tx,ty,f,mw,rot,al])=>{const lw=Math.min(mw||W*.5,W*.38)*(kk=='title'?1:.6);x.save();x.translate(tx,ty);if(rot)x.rotate(rot);x.fillRect(al=='left'?0:-lw/2,-1,lw,kk=='title'?3:2);x.restore()});
+  (L.qp||[]).forEach(([qx,qy,mw,fs,col,al,top])=>{const lw=Math.min(mw,W*.4);[0,3.5].forEach(o=>x.fillRect(al=='left'?qx:qx-lw/2,qy+o-(top?0:2),lw,1.5))});
+  (L.l||[]).forEach(([kk,x0,y0,x1,y1])=>{for(let i=0;i<3;i++){const q=i/2;x.fillRect(x0+(x1-x0)*q-3,y0+(y1-y0)*q-1,6,2)}});
+  return c;
+}
 const lays=$('lays');
 Object.entries(LAY).forEach(([k,v])=>{
-  const b=document.createElement('button');b.textContent=v[0];b.dataset.k=k;
+  const b=document.createElement('button');b.dataset.k=k;b.appendChild(thumb(k));const sp=document.createElement('span');sp.textContent=v[0];b.appendChild(sp);
   b.onclick=()=>{S.lay=k;sel=0;{const P=LAY[k][2];if(!noPre){S.pano=0;if(P){Object.assign(S,P);syn();$('trans').value=S.trans}fit()}}$('auto').hidden=$('autoh').hidden=k!='g4a';[...lays.children].forEach(x=>x.classList.toggle('on',x.dataset.k==k));ui()};
   lays.appendChild(b);
 });
