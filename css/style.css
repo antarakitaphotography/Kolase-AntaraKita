@@ -26,3 +26,14 @@ label{display:block;color:var(--mu);font-size:12.5px;margin:4px 0}
 .chips button span{font-size:12px;line-height:1.2;text-align:center}
 .brand b{flex:1}.brand button{width:36px;margin:0;padding:6px}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:10px;max-width:420px}dialog::backdrop{background:#000a}dialog li{margin:6px 0}
+
+aside>section{margin-top:18px}section>h3{margin-top:0}
+#tabs{display:none}
+@media(max-width:820px){
+  main{flex-direction:column;gap:6px}
+  #tabs{display:flex;gap:6px;width:100%;overflow-x:auto;padding:2px 0 0;scrollbar-width:none}
+  #tabs button{flex:none;width:auto;margin:0;padding:9px 14px;white-space:nowrap}
+  #tabs #undo2,#tabs #redo2{width:46px;padding:9px 0;font-size:17px}
+  aside section{display:none;margin-top:6px}aside section.on{display:block}
+  aside{padding-bottom:96px}
+}
