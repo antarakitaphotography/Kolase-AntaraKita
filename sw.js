@@ -1,4 +1,4 @@
-const V='kolase-v5',PRE=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+const V='kolase-v7',PRE=['./','index.html','manifest.json','icon-192.png','icon-512.png','css/style.css','js/core.js','js/ui.js','js/carousel.js','js/audio.js','js/storage.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

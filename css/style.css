@@ -1,0 +1,28 @@
+:root{--bg:#101612;--pn:#18201b;--ln:#2a352d;--tx:#e9e5d8;--mu:#8f9b91;--ac:#c9b27c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 Jost,system-ui,sans-serif;display:flex;min-height:100vh}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:18px;min-width:0}
+canvas{flex:none;max-width:100%;max-height:94vh;box-shadow:0 12px 44px #000a;touch-action:none;cursor:grab}
+aside{width:330px;background:var(--pn);border-left:1px solid var(--ln);padding:16px;overflow:auto;max-height:100vh;position:sticky;top:0;align-self:flex-start}
+h3{margin:18px 0 8px;font:600 15px Jost;color:var(--ac)}
+h3:first-child{margin-top:0}
+p.h{color:var(--mu);margin:0 0 6px;font-size:12.5px}
+input,select,button{font:inherit;color:var(--tx);background:#0f1511;border:1px solid var(--ln);border-radius:6px;padding:7px 9px;width:100%;margin:0 0 6px}
+input[type=color]{padding:2px;height:34px}
+input[type=range]{padding:0;accent-color:var(--ac);margin:0}
+button{cursor:pointer;background:#202b24}
+button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);color:#17201a;font-weight:500;border-color:var(--ac)}
+button.on{border-color:var(--ac);color:var(--ac)}
+label{display:block;color:var(--mu);font-size:12.5px;margin:4px 0}
+.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chips button{margin:0;padding:8px 4px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+@media(max-width:820px){body{flex-direction:column}aside{width:100%;max-height:none;position:static;border:0}canvas{max-height:38vh}main{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 6px 8px;box-shadow:0 6px 14px #0008}}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}.brand img{border-radius:10px}.brand b{font:600 15px Jost;color:var(--tx)}
+.chips button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 4px}
+.chips button canvas{width:100%;height:auto;max-width:none;max-height:none;box-shadow:none;cursor:pointer;border-radius:3px}
+.chips button span{font-size:12px;line-height:1.2;text-align:center}
+.brand b{flex:1}.brand button{width:36px;margin:0;padding:6px}
+dialog{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:10px;max-width:420px}dialog::backdrop{background:#000a}dialog li{margin:6px 0}
