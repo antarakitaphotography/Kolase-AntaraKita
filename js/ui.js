@@ -52,9 +52,9 @@ function thumb(k){
 }
 const lays=$('lays');
 const addChip=k=>{const v=LAY[k];
-  const b=document.createElement('button');b.dataset.k=k;b.appendChild(thumb(k));const sp=document.createElement('span');sp.textContent=v[0];b.appendChild(sp);
+  const b=document.createElement('button');b.dataset.k=k;b.dataset.n=window.phcount?phcount(k):0;b.dataset.o=lays.children.length;b.appendChild(thumb(k));const sp=document.createElement('span');sp.textContent=v[0];b.appendChild(sp);
   b.onclick=()=>{S.lay=k;sel=0;{const P=LAY[k][2];if(!noPre){S.pano=0;if(P){Object.assign(S,P);syn();$('trans').value=S.trans}fit();const V=LAY[k];if(V[3])items=JSON.parse(JSON.stringify(V[3]));if(V[4])V[4].forEach((g,i)=>{if(cells[i])cells[i].g=g?{...g}:undefined});isel=-1;iui()}}$('auto').hidden=$('autoh').hidden=k!='g4a';[...lays.children].forEach(x=>x.classList.toggle('on',x.dataset.k==k));ui()};
-  lays.appendChild(b);
+  lays.appendChild(b);if(window.tplApply)tplApply();
 };
 Object.keys(LAY).forEach(addChip);
 lays.firstChild.classList.add('on');
