@@ -32,14 +32,14 @@ const DB=()=>new Promise((ok,no)=>{const q=indexedDB.open('kolase',1);q.onupgrad
 const kv=async(m,k,v)=>{const d=await DB();return new Promise((ok,no)=>{const t=d.transaction('kv',m=='get'||m=='keys'?'readonly':'readwrite'),st=t.objectStore('kv'),r=m=='get'?st.get(k):m=='keys'?st.getAllKeys():m=='del'?st.delete(k):st.put(v,k);t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})};
 const toBlob=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
 const toCanvas=async b=>{const i=await createImageBitmap(b),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return c};
-const blobOf=async(i,t)=>i._v?{v:1,blob:i.blob,a:i.a,b:i.b}:i._b||(i._b=await toBlob(i,t||'image/jpeg',.92));
+const blobOf=async(i,t)=>{if(i._v)return{v:1,blob:i.blob,a:i.a,b:i.b,dur:i.dur,tr:i.tr};const b=i._b||(i._b=await toBlob(i,t||'image/jpeg',.92));return(i.dur||i.tr)?{w:1,blob:b,dur:i.dur,tr:i.tr}:b};
 async function buildProj(){
   slides[cur]=snap();
   const P={cur,w:S.bw,h:S.bh,S:{fall:!!S.fall,fade:!!S.fade,safe:!!S.safe,beat:!!S.beat},fonts:CF,music:MUS?MUS.blob:null,m:MUS?{a:MUS.a,b:MUS.b,n:MUS.name}:null,slides:[],
     bg:BG?await blobOf(BG):null,fr:FR?await blobOf(FR,'image/png'):null,wm:WM?await blobOf(WM,'image/png'):null};
   G.forEach(k=>P.S[k]=S[k]);
   for(const o of slides){const q={cells:[]};K.forEach(k=>q[k]=o[k]);
-    for(const c of o.cells)q.cells.push({zoom:c.zoom,ox:c.ox,oy:c.oy,g:c.g,fl:c.fl,imgs:await Promise.all(c.imgs.map(i=>blobOf(i)))});
+    for(const c of o.cells)q.cells.push({zoom:c.zoom,ox:c.ox,oy:c.oy,g:c.g,fl:c.fl,rt:c.rt,fx:c.fx,fy:c.fy,imgs:await Promise.all(c.imgs.map(i=>blobOf(i)))});
     q.items=await Promise.all((o.items||[]).map(async a=>a.img?{...a,img:await blobOf(a.img,'image/png')}:{...a}));
     P.slides.push(q)}
   return P;
@@ -54,7 +54,7 @@ async function openProj(P){
   BG=P.bg?await toCanvas(P.bg):null;FR=P.fr?await toCanvas(P.fr):null;WM=P.wm?await toCanvas(P.wm):null;
   slides=[];
   for(const q of P.slides){const o={cells:newCells()};K.forEach(k=>o[k]=q[k]);
-    for(let i=0;i<q.cells.length&&i<9;i++){const c=q.cells[i];Object.assign(o.cells[i],{zoom:c.zoom,ox:c.ox,oy:c.oy,g:c.g,fl:c.fl,imgs:(await Promise.all(c.imgs.map(x=>x&&x.v?loadVideo(x.blob,x):toCanvas(x)))).filter(Boolean)})}
+    for(let i=0;i<q.cells.length&&i<9;i++){const c=q.cells[i];Object.assign(o.cells[i],{zoom:c.zoom,ox:c.ox,oy:c.oy,g:c.g,fl:c.fl,rt:c.rt,fx:c.fx,fy:c.fy,imgs:(await Promise.all(c.imgs.map(x=>x&&x.v?loadVideo(x.blob,x).then(vo=>{if(vo){vo.dur=x.dur;vo.tr=x.tr}return vo}):x&&x.w?toCanvas(x.blob).then(cn=>{cn.dur=x.dur;cn.tr=x.tr;return cn}):toCanvas(x)))).filter(Boolean)})}
     o.items=await Promise.all((q.items||[]).map(async a=>a.img?{...a,img:await toCanvas(a.img)}:{...a}));
     slides.push(o)}
   load(Math.min(P.cur,slides.length-1));lastFp=fp();busy=false;
@@ -108,7 +108,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 let IDC=0,Hs=[],hp=-1,lastFp='',busy=false;
 const cp=st=>({cur:st.cur,S:{...st.S},slides:st.slides.map(o=>({...o,items:(o.items||[]).map(a=>({...a})),cells:o.cells.map(c=>({...c,g:c.g&&{...c.g},fl:c.fl&&{...c.fl},imgs:[...c.imgs]}))}))});
 const GG=()=>{const o={};G.forEach(k=>o[k]=S[k]);return o};
-const fp=()=>{slides[cur]=snap();return JSON.stringify([cur,GG(),slides.map(o=>[K.map(k=>o[k]),o.cells.map(c=>[c.zoom,c.ox,c.oy,c.g,c.fl,c.imgs.map(i=>(i._id||(i._id=++IDC))+(i._v?'v'+i.a+'-'+i.b:''))]),(o.items||[]).map(a=>[a.t,a.x,a.y,a.s,a.r,a.o,a.c,a.txt,a.f,a.img&&(a.img._id||(a.img._id=++IDC))])])])};
+const fp=()=>{slides[cur]=snap();return JSON.stringify([cur,GG(),slides.map(o=>[K.map(k=>o[k]),o.cells.map(c=>[c.zoom,c.ox,c.oy,c.g,c.fl,c.rt,c.fx,c.fy,c.imgs.map(i=>(i._id||(i._id=++IDC))+(i._v?'v'+i.a+'-'+i.b:'')+'|'+i.dur+'|'+i.tr)]),(o.items||[]).map(a=>[a.t,a.x,a.y,a.s,a.r,a.o,a.c,a.txt,a.f,a.b,a.i,a.sh,a.ol,a.olc,a.bg,a.al,a.lh,a.lk,a.img&&(a.img._id||(a.img._id=++IDC))])])])};
 function restore(st){busy=true;const c=cp(st);slides=c.slides;Object.assign(S,c.S);G.forEach(k=>{const e=$(k);if(e)e.value=S[k]});load(Math.min(c.cur,slides.length-1));lastFp=fp();busy=false}
 setInterval(()=>{
   if(busy||drag||idrag)return;const f=fp();if(f===lastFp)return;

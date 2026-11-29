@@ -37,3 +37,7 @@ aside>section{margin-top:18px}section>h3{margin-top:0}
   aside section{display:none;margin-top:6px}aside section.on{display:block}
   aside{padding-bottom:96px}
 }
+
+#pbar{height:8px;background:#0f1511;border:1px solid var(--ln);border-radius:5px;overflow:hidden;margin:6px 0}
+#pbar i{display:block;height:100%;width:0;background:var(--ac)}
+#prog .row{align-items:center}#prog button{width:auto;flex:none}

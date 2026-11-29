@@ -27,7 +27,7 @@ const ICOL={seal:'#c9a24a',tape:'#f3e6c8',line:'#c9b27c',ring:'#c9b27c',sparkle:
 $('ifnt').innerHTML=$('font').innerHTML;
 function ibox(a){
   const sz=a.s*S.bw;
-  if(a.t=='text'){ctx.save();ctx.font=sz+'px "'+a.f+'",serif';ctx.letterSpacing='0px';const Ls=(a.txt||' ').split('|'),w=Math.max(...Ls.map(l=>ctx.measureText(l).width));ctx.restore();return[w/2+8,Ls.length*sz*1.1/2+6]}
+  if(a.t=='text'){ctx.save();ctx.font=(a.b?'bold ':'')+(a.i?'italic ':'')+sz+'px "'+a.f+'",serif';ctx.letterSpacing='0px';const Ls=(a.txt||' ').split('|'),w=Math.max(...Ls.map(l=>ctx.measureText(l).width));ctx.restore();const pd=a.bg?sz*.35:0;return[w/2+8+pd,Ls.length*sz*(a.lh||1.1)/2+6+pd*.4]}
   if(a.t=='img'&&a.img)return[sz/2,sz*a.img.height/a.img.width/2];
   if(a.t=='tape')return[sz/2,sz*.15];
   if(a.t=='line')return[sz/2,Math.max(10,sz*.02)];
@@ -50,7 +50,13 @@ function drawItem(a,ex){
     case'ring':ctx.lineWidth=Math.max(2,sz*.012);ctx.beginPath();ctx.arc(0,0,sz/2,0,7);ctx.stroke();ctx.lineWidth=Math.max(1,sz*.005);ctx.beginPath();ctx.arc(0,0,sz/2*.93,0,7);ctx.stroke();break;
     case'sparkle':{const R=sz/2;ctx.beginPath();for(let i=0;i<4;i++){const q=i*Math.PI/2;ctx.lineTo(Math.cos(q)*R,Math.sin(q)*R);ctx.lineTo(Math.cos(q+Math.PI/4)*R*.2,Math.sin(q+Math.PI/4)*R*.2)}ctx.closePath();ctx.fill();break}
     case'heart':{const R=sz/2;ctx.beginPath();for(let k=0;k<=64;k++){const q=k/64*6.2832,X=16*Math.sin(q)**3,Y=13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q);ctx.lineTo(R*X/16,-R*(Y+2.5)/14.5)}ctx.closePath();ctx.fill();break}
-    case'text':{ctx.font=sz+'px "'+a.f+'",serif';ctx.letterSpacing='0px';ctx.textAlign='center';ctx.textBaseline='middle';const Ls=(a.txt||'').split('|'),lh=sz*1.1,y0=-(Ls.length-1)*lh/2;Ls.forEach((l,i)=>ctx.fillText(l,0,y0+i*lh));break}
+    case'text':{
+      ctx.font=(a.b?'bold ':'')+(a.i?'italic ':'')+sz+'px "'+a.f+'",serif';ctx.letterSpacing='0px';ctx.textBaseline='middle';
+      const al=a.al||'center',Ls=(a.txt||'').split('|'),lh=sz*(a.lh||1.1),y0=-(Ls.length-1)*lh/2,wm=Math.max(...Ls.map(l=>ctx.measureText(l).width)),ax=al=='left'?-wm/2:al=='right'?wm/2:0;
+      ctx.textAlign=al;
+      if(a.bg){ctx.save();ctx.fillStyle=a.bg;const pd=sz*.35;ctx.fillRect(-wm/2-pd,y0-lh/2-pd*.4,wm+pd*2,Ls.length*lh+pd*.8);ctx.restore()}
+      if(a.sh){ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=sz*.18*a.sh;ctx.shadowOffsetY=sz*.05*a.sh}
+      Ls.forEach((l,i)=>{const yy=y0+i*lh;if(a.ol){ctx.save();ctx.lineJoin='round';ctx.lineWidth=sz*.1*a.ol;ctx.strokeStyle=a.olc||'#000000';ctx.strokeText(l,ax,yy);ctx.restore()}ctx.fillText(l,ax,yy)});break}
     case'img':if(a.img){const h=sz*a.img.height/a.img.width;ctx.drawImage(a.img,-sz/2,-h/2,sz,h)}break;
   }
   if(ex){ctx.globalAlpha=1;ctx.shadowColor='transparent';const[hw,hh]=ibox(a);ctx.setLineDash([10,8]);ctx.lineWidth=3;ctx.strokeStyle='#c9b27c';ctx.strokeRect(-hw-6,-hh-6,hw*2+12,hh*2+12)}
@@ -58,7 +64,7 @@ function drawItem(a,ex){
 }
 function ihit(x,y){
   for(let i=items.length-1;i>=0;i--){
-    const a=items[i],dx=x-a.x*cv.width,dy=y-a.y*cv.height,c=Math.cos(-a.r*Math.PI/180),s=Math.sin(-a.r*Math.PI/180),lx=dx*c-dy*s,ly=dx*s+dy*c,[hw,hh]=ibox(a);
+    const a=items[i];if(a.lk)continue;const dx=x-a.x*cv.width,dy=y-a.y*cv.height,c=Math.cos(-a.r*Math.PI/180),s=Math.sin(-a.r*Math.PI/180),lx=dx*c-dy*s,ly=dx*s+dy*c,[hw,hh]=ibox(a);
     if(Math.abs(lx)<=hw+6&&Math.abs(ly)<=hh+6)return i;
   }
   return -1;
@@ -76,7 +82,7 @@ function iui(){
   $('icol').value=a.c;$('icol').parentElement.hidden=a.t=='img';$('isz').value=a.s;$('irot').value=a.r;$('iop').value=a.o;
 }
 function addItem(t,img){
-  items.push({t,x:.5,y:.5,s:ISZ[t],r:0,o:1,c:t=='text'?S.txt:ICOL[t],txt:'Teks baru',f:S.font,img});isel=items.length-1;iui();
+  items.push({t,x:.5,y:.5,s:ISZ[t],r:0,o:1,c:t=='text'?S.txt:ICOL[t],txt:'Teks baru',f:S.font,al:'center',lh:1.1,sh:0,ol:0,olc:'#000000',b:0,i:0,bg:'',lk:0,img});isel=items.length-1;iui();
 }
 document.querySelectorAll('#stk [data-t]').forEach(b=>b.onclick=()=>addItem(b.dataset.t));
 $('stkimg').onclick=()=>$('stkf').click();

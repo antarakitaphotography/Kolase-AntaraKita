@@ -160,7 +160,7 @@ $('frb').onclick=()=>$('frf').click();
 $('frf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)FR=await loadImg(f)};
 $('frx').onclick=()=>FR=null;
 const LASTF=[];
-const dl=(b,n)=>{LASTF.push(new File([b],n,{type:b.type}));const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+const dl=(b,n)=>{LASTF.push(new File([b],n,{type:b.type}));if(window.NODL)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 async function shot(name,t){
   const bk=applyRes();if(!bk)return;
   try{await shot0(name,t)}finally{restoreRes(bk)}
@@ -193,6 +193,7 @@ resUI();
 $('vres').onchange=e=>{try{localStorage.setItem('kolase.vres',e.target.value)}catch(x){}};
 try{$('vq').value=localStorage.getItem('kolase.vq')||'1'}catch(e){}
 $('vq').onchange=e=>{try{localStorage.setItem('kolase.vq',e.target.value)}catch(x){}};
+const RECS=[];window.CANCELREC=false;
 function record(name,k){return new Promise(res=>{
   const d=duration(),A=startMusic(d),q=+$('vq').value||1;let o=null;
   if(k!=null||cv.width%2||cv.height%2){const c=document.createElement('canvas');c.width=ev2(S.bw);c.height=ev2(S.bh);o={c,k:k==null?0:k,x:c.getContext('2d')};OC.push(o)}
@@ -202,8 +203,8 @@ function record(name,k){return new Promise(res=>{
   const rec=new MediaRecorder(vs,{mimeType:mime,videoBitsPerSecond:Math.max(1.5e6,Math.round((o?o.c.width*o.c.height:cv.width*cv.height)*30*.18*q))}),ch=[];
   exporting=true;t0=performance.now();
   rec.ondataavailable=e=>ch.push(e.data);
-  rec.onstop=()=>{exporting=false;if(o)OC.splice(OC.indexOf(o),1);if(A)A.stop();dl(new Blob(ch,{type:mime}),name+'.'+(mime.includes('mp4')?'mp4':'webm'));res()};
-  rec.start();if(A)A.go();setTimeout(()=>rec.stop(),d*1000+200);
+  rec.onstop=()=>{exporting=false;RECS.splice(RECS.indexOf(rec),1);if(o)OC.splice(OC.indexOf(o),1);if(A)A.stop();if(!window.CANCELREC)dl(new Blob(ch,{type:mime}),name+'.'+(mime.includes('mp4')?'mp4':'webm'));res()};
+  RECS.push(rec);rec.start();if(A)A.go();setTimeout(()=>{if(rec.state!='inactive')rec.stop()},d*1000+200);
 })}
 async function recSlide(name){
   const bk=applyRes();if(!bk)return;
@@ -215,11 +216,11 @@ async function recSlide(name){
 }
 const okRec=()=>window.MediaRecorder?true:($('st').textContent='Browser ini belum mendukung perekaman. Coba Chrome.',false);
 const nn=i=>String(i+1).padStart(2,'0');
-$('vid').onclick=async()=>{if(!okRec())return;LASTF.length=0;$('st').textContent='Merekam '+duration().toFixed(1)+' detik. Jangan tutup tab ini.';await recSlide('kolase');$('st').textContent='Video selesai diunduh.'};
+$('vid').onclick=async()=>{if(!okRec())return;LASTF.length=0;$('st').textContent='Merekam '+duration().toFixed(1)+' detik. Jangan tutup tab ini.';await recSlide('kolase');$('st').textContent=window.CANCELREC?'Perekaman dibatalkan.':'Video selesai diunduh.'};
 $('vidall').onclick=async()=>{
   if(!okRec())return;LASTF.length=0;slides[cur]=snap();const keep=cur;
-  for(let i=0;i<slides.length;i++){load(i);$('st').textContent='Merekam slide '+(i+1)+' dari '+slides.length+'. Jangan tutup tab ini.';await wait(300);await recSlide('kolase-'+nn(i));await wait(500)}
-  load(keep);$('st').textContent='Semua video selesai diunduh.';
+  for(let i=0;i<slides.length;i++){if(window.CANCELREC)break;load(i);$('st').textContent='Merekam slide '+(i+1)+' dari '+slides.length+'. Jangan tutup tab ini.';await wait(300);await recSlide('kolase-'+nn(i));await wait(500)}
+  load(keep);$('st').textContent=window.CANCELREC?'Perekaman dibatalkan.':'Semua video selesai diunduh.';
 };
 $('pngall').onclick=async()=>{
   LASTF.length=0;slides[cur]=snap();const keep=cur;exporting=true;
