@@ -64,7 +64,9 @@ function tx(k,x,y,f,mw,rot,al,fk,col){
 const GR=(()=>{const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d'),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);return c})();
 function drawWM(ox){const w=S.bw,h=S.bh,sw=w*S.wms,sh=sw*WM.height/WM.width,m=w*.04,p=S.wmp;const x=ox+(p[1]=='l'?m:p[1]=='r'?w-sw-m:(w-sw)/2),y=p[0]=='t'?m:p[0]=='b'?h-sh-m:(h-sh)/2;ctx.save();ctx.globalAlpha=S.wmo;ctx.drawImage(WM,x,y,sw,sh);ctx.restore()}
 function dec(a){
-  const[x,y,w,h,c,k]=a;ctx.fillStyle=c=='bg'?S.bg:c=='txt'?S.txt:c;ctx.beginPath();
+  const[x,y,w,h,c,k]=a;
+  if(k=='gr'||k=='grt'){const g=ctx.createLinearGradient(0,y,0,y+h),z='rgba(0,0,0,0)';g.addColorStop(0,k=='gr'?z:c);g.addColorStop(1,k=='gr'?c:z);ctx.fillStyle=g;ctx.fillRect(x,y,w,h);return}
+  ctx.fillStyle=c=='bg'?S.bg:c=='txt'?S.txt:c;ctx.beginPath();
   if(k=='tk'){const rr=w*.045,f=y+h*.82;ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,f-rr);ctx.arc(x+w,f,rr,-1.5708,1.5708,true);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,f+rr);ctx.arc(x,f,rr,1.5708,-1.5708,true);ctx.closePath()}
   else ctx.rect(x,y,w,h);
   ctx.fill();
@@ -197,5 +199,5 @@ function draw(t){
 }
 
 function duration(){if(S.dur>0)return S.dur;const m=Math.max(1,...cells.slice(0,R.length||1).map(c=>c.imgs.length));return Math.max(3,S.hold*m)}
-function loop(n){T=((n-t0)/1000)%duration();FRM++;draw(T);VIDS.forEach(v=>{if(v._f!==FRM&&!v.paused)v.pause()});OC.forEach(o=>o.x.drawImage(cv,o.k*S.bw,0,S.bw,S.bh,0,0,o.c.width,o.c.height));requestAnimationFrame(loop)}
+function loop(n){if(window.PREV){requestAnimationFrame(loop);return}T=((n-t0)/1000)%duration();FRM++;draw(T);VIDS.forEach(v=>{if(v._f!==FRM&&!v.paused)v.pause()});OC.forEach(o=>o.x.drawImage(cv,o.k*S.bw,0,S.bw,S.bh,0,0,o.c.width,o.c.height));requestAnimationFrame(loop)}
 

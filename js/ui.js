@@ -31,7 +31,7 @@ function thumb(k){
   const bg=P.bg||S.bg,tc=P.txt||'#e9e5d8',shp=P.shape||S.shape,fcol=P.fc||S.fc,fwv=P.fw!=null?P.fw:S.fw,bst=P.bstyle||S.bstyle;
   const PAL=['#8b9b8d','#bba88e','#7f8ba3','#c7b8a8','#9aa89c','#ab949c','#a3b0b8','#c2a99a','#8e9a86'];
   x.fillStyle=bg;x.fillRect(0,0,W,H);
-  (L.d||[]).forEach(([dx,dy,dw,dh,col])=>{x.fillStyle=col=='bg'?bg:col=='txt'?tc:col;x.fillRect(dx,dy,dw,dh)});
+  (L.d||[]).forEach(([dx,dy,dw,dh,col,kd])=>{if(kd=='gr'||kd=='grt'){const g=x.createLinearGradient(0,dy,0,dy+dh),z='rgba(0,0,0,0)';g.addColorStop(0,kd=='gr'?z:col);g.addColorStop(1,kd=='gr'?col:z);x.fillStyle=g}else x.fillStyle=col=='bg'?bg:col=='txt'?tc:col;x.fillRect(dx,dy,dw,dh)});
   const rnd=shp=='oval'||shp=='circle'||shp=='heart';
   const ell=(r,d)=>{x.beginPath();x.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2+d,r.h/2+d,0,0,7)};
   (L.c||[]).forEach((r,i)=>{
@@ -48,12 +48,13 @@ function thumb(k){
   (L.t||[]).forEach(([kk,tx,ty,f,mw,rot,al])=>{const lw=Math.min(mw||W*.5,W*.38)*(kk=='title'?1:.6);x.save();x.translate(tx,ty);if(rot)x.rotate(rot);x.fillRect(al=='left'?0:-lw/2,-1,lw,kk=='title'?3:2);x.restore()});
   (L.qp||[]).forEach(([qx,qy,mw,fs,col,al,top])=>{const lw=Math.min(mw,W*.4);[0,3.5].forEach(o=>x.fillRect(al=='left'?qx:qx-lw/2,qy+o-(top?0:2),lw,1.5))});
   (L.l||[]).forEach(([kk,x0,y0,x1,y1])=>{for(let i=0;i<3;i++){const q=i/2;x.fillRect(x0+(x1-x0)*q-3,y0+(y1-y0)*q-1,6,2)}});
+  (v[3]||[]).forEach(a=>{if(a.t=='text'){const lw=Math.min(W*.7,Math.max(10,(a.txt||'').split('|')[0].length*a.s*W*.5));x.fillStyle=a.c||tc;x.globalAlpha=.8;x.fillRect(a.x*W-lw/2,a.y*H-1,lw,Math.max(2,a.s*W*.12))}else{x.fillStyle=a.c||tc;x.globalAlpha=.85;x.beginPath();x.arc(a.x*W,a.y*H,Math.max(2,a.s*W*.25),0,7);x.fill()}});
   return c;
 }
 const lays=$('lays');
 const addChip=k=>{const v=LAY[k];
   const b=document.createElement('button');b.dataset.k=k;b.dataset.n=window.phcount?phcount(k):0;b.dataset.o=lays.children.length;b.appendChild(thumb(k));const sp=document.createElement('span');sp.textContent=v[0];b.appendChild(sp);
-  b.onclick=()=>{S.lay=k;sel=0;{const P=LAY[k][2];if(!noPre){S.pano=0;if(P){Object.assign(S,P);syn();$('trans').value=S.trans}fit();const V=LAY[k];if(V[3])items=JSON.parse(JSON.stringify(V[3]));if(V[4])V[4].forEach((g,i)=>{if(cells[i])cells[i].g=g?{...g}:undefined});isel=-1;iui()}}$('auto').hidden=$('autoh').hidden=k!='g4a';[...lays.children].forEach(x=>x.classList.toggle('on',x.dataset.k==k));ui()};
+  b.onclick=()=>{S.lay=k;sel=0;{const P=LAY[k][2];if(!noPre){S.pano=0;if(P){Object.assign(S,P);syn();$('trans').value=S.trans}fit();const V=LAY[k];items=items.filter(a=>{if(!a._tpl)return true;const c={...a};delete c._tpl;return JSON.stringify(c)!==a._tpl});if(V[3])items=items.concat(JSON.parse(JSON.stringify(V[3])).map(a=>{a._tpl=JSON.stringify(a);return a}));if(V[4])V[4].forEach((g,i)=>{if(cells[i])cells[i].g=g?{...g}:undefined});isel=-1;iui()}}$('auto').hidden=$('autoh').hidden=k!='g4a';[...lays.children].forEach(x=>x.classList.toggle('on',x.dataset.k==k));ui()};
   lays.appendChild(b);if(window.tplApply)tplApply();
 };
 Object.keys(LAY).forEach(addChip);
