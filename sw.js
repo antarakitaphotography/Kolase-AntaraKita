@@ -1,4 +1,4 @@
-const V='kolase-v11',PRE=['./','index.html','manifest.json','icon-192.png','icon-512.png','css/style.css','js/core.js','js/layouts2.js','js/layouts3.js','js/ui.js','js/carousel.js','js/audio.js','js/storage.js','js/extras.js','js/filter.js','js/mobile.js','js/hapus.js','js/picker.js','js/preview.js'];
+const V='kolase-v12',PRE=['./','index.html','manifest.json','icon-192.png','icon-512.png','css/style.css','js/core.js','js/layouts2.js','js/layouts3.js','js/layouts4.js','js/ui.js','js/carousel.js','js/audio.js','js/storage.js','js/extras.js','js/filter.js','js/mobile.js','js/hapus.js','js/picker.js','js/preview.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

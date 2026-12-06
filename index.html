@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Bodoni+Moda:wght@400;500;600&family=EB+Garamond:wght@400;500&family=Poppins:wght@500;600&family=Dancing+Script:wght@500&family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&family=Playfair+Display:wght@500&family=Montserrat:wght@500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Lora&family=Libre+Caslon+Text&family=Cormorant&family=Marcellus&family=Prata&family=DM+Serif+Display&family=Playfair+Display+SC&family=Great+Vibes&family=Allura&family=Pinyon+Script&family=Parisienne&family=Sacramento&family=Alex+Brush&family=Mrs+Saint+Delafield&family=Italianno&family=Satisfy&family=Raleway:wght@400;500&family=Lato:wght@400;700&family=Josefin+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Lora&family=Libre+Caslon+Text&family=Cormorant&family=Marcellus&family=Prata&family=DM+Serif+Display&family=Playfair+Display+SC&family=Great+Vibes&family=Allura&family=Pinyon+Script&family=Parisienne&family=Sacramento&family=Alex+Brush&family=Mrs+Saint+Delafield&family=Italianno&family=Satisfy&family=Raleway:wght@400;500&family=Lato:wght@400;700&family=Josefin+Sans:wght@400;500&family=Alfa+Slab+One&family=Special+Elite&family=Courier+Prime:wght@400;700&family=Space+Mono:wght@400;700&family=Caveat&family=Homemade+Apple&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -105,6 +105,7 @@
 <label>Geser kotak atas-bawah<input id="gdy" type="range" min="-.5" max=".5" step=".005"></label>
 <label>Lebar kotak<input id="gdw" type="range" min="-.4" max=".4" step=".005"></label>
 <label>Tinggi kotak<input id="gdh" type="range" min="-.4" max=".4" step=".005"></label>
+<label>Putar kotak (derajat)<input id="gdr" type="range" min="-20" max="20" step=".5"></label>
 <label>Hitam putih<input id="flbw" type="range" min="0" max="1" step=".05"></label>
 <label>Kecerahan<input id="flbr" type="range" min=".5" max="1.5" step=".05"></label>
 <label>Kontras<input id="flct" type="range" min=".5" max="1.5" step=".05"></label>
@@ -127,7 +128,7 @@
 <div class="chips" id="stk">
 <button data-t="text">+ Teks</button><button data-t="seal">Segel emas</button><button data-t="tape">Selotip</button>
 <button data-t="line">Garis</button><button data-t="ring">Cincin</button><button data-t="sparkle">Kilau</button>
-<button data-t="heart">Hati</button><button id="stkimg">Stiker PNG</button>
+<button data-t="heart">Hati</button><button data-t="paper">Kertas sobek</button><button data-t="envelope">Amplop</button><button data-t="sealred">Segel merah</button><button data-t="butterfly">Kupu-kupu</button><button id="stkimg">Stiker PNG</button>
 </div>
 <input id="stkf" type="file" accept="image/*" hidden>
 <div id="ipanel" hidden>
@@ -178,6 +179,7 @@
 <script src="js/core.js" defer></script>
 <script src="js/layouts2.js" defer></script>
 <script src="js/layouts3.js" defer></script>
+<script src="js/layouts4.js" defer></script>
 <script src="js/ui.js" defer></script>
 <script src="js/carousel.js" defer></script>
 <script src="js/audio.js" defer></script>

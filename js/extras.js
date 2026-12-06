@@ -205,7 +205,7 @@ function mvI(f){const a=cur_();if(!a)return;const j=f(isel);if(j<0||j>=items.len
 $('lfw').onclick=()=>mvI(i=>Math.min(items.length-1,i+1));$('lbk').onclick=()=>mvI(i=>Math.max(0,i-1));
 $('lfr').onclick=()=>mvI(()=>items.length-1);$('lbm').onclick=()=>mvI(()=>0);
 $('llk').onclick=()=>{const a=cur_();if(a){a.lk=a.lk?0:1;iui()}};
-const NM={seal:'Segel',tape:'Pita',line:'Garis',ring:'Cincin',sparkle:'Kilau',heart:'Hati',img:'Gambar'};
+const NM={paper:'Kertas',envelope:'Amplop',sealred:'Segel merah',butterfly:'Kupu-kupu',seal:'Segel',tape:'Pita',line:'Garis',ring:'Cincin',sparkle:'Kilau',heart:'Hati',img:'Gambar'};
 const _iui=iui;
 iui=function(){
   _iui();
