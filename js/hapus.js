@@ -7,7 +7,7 @@
     if(exporting||window.PREV)return;
     const sc=cv.width/cv.getBoundingClientRect().width,rad=17*sc;
     let x,y,kind;
-    if(isel>=0&&items[isel]){
+    if(false&&isel>=0&&items[isel]){
       const a=items[isel],bb=ibox(a),ang=(a.r||0)*Math.PI/180,px=bb[0],py=-bb[1];
       x=a.x*cv.width+px*Math.cos(ang)-py*Math.sin(ang);y=a.y*cv.height+px*Math.sin(ang)+py*Math.cos(ang);kind='i';
     }else if(sel>=0&&R[sel]&&!R[sel].q&&cells[sel]&&cells[sel].imgs.length){
