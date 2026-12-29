@@ -49,13 +49,13 @@ function pbegin(){
 function pmove(){
   const[a,b]=pts(),d=Math.hypot(a[0]-b[0],a[1]-b[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
   if(pg.k=='i'){pg.o.s=clamp(pg.s*d/pg.d,.02,1.5);pg.o.r=((pg.r+(ang-pg.ang)*180/Math.PI+540)%360)-180;$('isz').value=pg.o.s;$('irot').value=pg.o.r}
-  else{pg.o.zoom=clamp(pg.z*d/pg.d,1,3);$('zoom').value=pg.o.zoom}
+  else{pg.o.zoom=clamp(pg.z*d/pg.d,1,12);$('zoom').value=pg.o.zoom}
 }
 cv.addEventListener('wheel',e=>{
   const[x,y]=pt(e),up=e.deltaY<0;
   if(isel>=0&&items[isel]&&ihit(x,y)==isel){items[isel].s=clamp(items[isel].s*(up?1.06:.94),.02,1.5);$('isz').value=items[isel].s;e.preventDefault();return}
   const i=hit(x,y);
-  if(i>=0&&!R[i].q){cells[i].zoom=clamp(cells[i].zoom*(up?1.05:.95),1,3);if(i==sel)$('zoom').value=cells[i].zoom;e.preventDefault()}
+  if(i>=0&&!R[i].q){cells[i].zoom=clamp(cells[i].zoom*(up?1.08:.92),1,12);if(i==sel)$('zoom').value=cells[i].zoom;e.preventDefault()}
 },{passive:false});
 
 /* ---------- 4. preset ekspor ---------- */

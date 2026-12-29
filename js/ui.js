@@ -160,7 +160,7 @@ const _drawUI=draw;draw=function(t){_drawUI(t);resizeHandle()};
 
 const loadImg=f=>new Promise(res=>{
   const im=new Image();
-  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);res(c)};
+  im.onload=()=>{const k=Math.min(1,3200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);res(c)};
   im.onerror=()=>res(null);im.src=URL.createObjectURL(f);
 });
 const loadVideo=(f,pre)=>new Promise(res=>{
