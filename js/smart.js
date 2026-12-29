@@ -202,7 +202,7 @@
       o.lay='smart';o.layData=pagesData[i].layData;
       extra.push(o);
     }
-    if(extra.length)slides.splice.apply(slides,[cur+1,extra.length].concat(extra));
+    if(extra.length)slides.splice.apply(slides,[cur+1,0].concat(extra));
     busy=true;
     S.layData=pagesData[0].layData;
     S.lay='smart';

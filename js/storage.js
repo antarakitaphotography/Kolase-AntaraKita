@@ -27,7 +27,7 @@ $('ffile').onchange=async e=>{
 };
 
 /* penyimpanan lokal (IndexedDB) */
-const G=['font','ts','ac','trans','hold','tdur','stag','dim','fz','dur','vol','wms','wmo','wmp','grain','bpc','layData'];
+const G=['font','ts','ac','trans','hold','tdur','stag','dim','fz','dur','vol','wms','wmo','wmp','grain','bpc','layData','frx','fry'];
 const DB=()=>new Promise((ok,no)=>{const q=indexedDB.open('kolase',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const kv=async(m,k,v)=>{const d=await DB();return new Promise((ok,no)=>{const t=d.transaction('kv',m=='get'||m=='keys'?'readonly':'readwrite'),st=t.objectStore('kv'),r=m=='get'?st.get(k):m=='keys'?st.getAllKeys():m=='del'?st.delete(k):st.put(v,k);t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})};
 const toBlob=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));

@@ -99,6 +99,7 @@ cv.onpointerdown=e=>{
     drag={rh:true,from:sel,x0:x,y0:y,w0:r.w,h0:r.h,bw:r.w-(g.dw||0)*cv.width,bh:r.h-(g.dh||0)*cv.height,rot:r.rot||0};cv.setPointerCapture(e.pointerId);return}
   const bi=srcBoxHit(x,y);
   if(bi>=0){const c=cells[bi+1];sel=bi+1;const g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});const b0={...zoomBoxes()[bi]};drag={x0:x,y0:y,from:bi+1,bx:true,b0,sx:g.sx||0,sy:g.sy||0};cv.setPointerCapture(e.pointerId);ui();return}
+  if(FR){for(let j=0;j<R.length;j++){const r=R[j];if(!r||r.hid||!r.f)continue;const z=S.fz,w=r.w*z,h=r.h*z;const fx=r.x+r.w/2-w/2+(S.frx||0),fy=r.y+r.h/2-h/2+(S.fry||0);if(x>=fx&&x<=fx+w&&y>=fy&&y<=fy+h){drag={fr:true,id:e.pointerId,x0:x,y0:y,frx0:S.frx||0,fry0:S.fry||0};cv.setPointerCapture(e.pointerId);return}}}
   const i=hit(x,y);if(i<0)return;
   sel=i;
   if(frameHit(i,x,y)||isFreeLayout()){drag={x,y,from:i,mv:true};cv.setPointerCapture(e.pointerId);ui();return}
@@ -107,6 +108,7 @@ cv.onpointerdown=e=>{
 cv.onpointermove=e=>{
   if(idrag){const[x,y]=pt(e),a=items[isel];if(a){a.x=Math.max(0,Math.min(1,(x-idrag.dx)/cv.width));a.y=Math.max(0,Math.min(1,(y-idrag.dy)/cv.height))}return}
   if(!drag)return;const[x,y]=pt(e);
+  if(drag.fr){if(e.pointerId!==drag.id)return;S.frx=drag.frx0+(x-drag.x0);S.fry=drag.fry0+(y-drag.y0);return}
   if(drag.rh){const c=cells[drag.from],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0}),r=R[drag.from];if(!r){drag=null;return}
     const a=drag.rot*Math.PI/180,dx=x-drag.x0,dy=y-drag.y0,lx=dx*Math.cos(a)+dy*Math.sin(a),ly=-dx*Math.sin(a)+dy*Math.cos(a);
     const minS=Math.max(50,Math.min(cv.width,cv.height)*.06);
@@ -125,7 +127,7 @@ cv.onpointermove=e=>{
 };
 cv.onpointerup=()=>{
   idrag=null;
-  if(drag&&(drag.mv||drag.bx||drag.rh)){drag=null;ui();return}
+  if(drag&&(drag.mv||drag.bx||drag.rh||drag.fr)){drag=null;ui();return}
   if(drag&&drag.sw&&drag.over>=0){const a=drag.from,b=drag.over;{const ga=cells[a].g,gb=cells[b].g;[cells[a],cells[b]]=[cells[b],cells[a]];cells[a].g=ga;cells[b].g=gb}sel=b;ui()}
   drag=null;
 };
