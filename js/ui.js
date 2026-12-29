@@ -27,7 +27,7 @@ $('zoom').oninput=e=>cells[sel].zoom=+e.target.value;
 function thumb(k){
   const v=LAY[k],P=v[2]||{},pn=P.pano>1?P.pano:0,W=(pn||1)*96,H=120,c=document.createElement('canvas');
   c.width=W;c.height=H;const x=c.getContext('2d'),sp=S.pano;S.pano=pn;
-  let L;try{L=v[1](W,H)}catch(e){L={c:[],t:[]}}S.pano=sp;
+  let L;const bt=window.__bebasThumb;window.__bebasThumb=1;try{L=v[1](W,H)}catch(e){L={c:[],t:[]}}finally{window.__bebasThumb=bt}S.pano=sp;
   const bg=P.bg||S.bg,tc=P.txt||'#e9e5d8',shp=P.shape||S.shape,fcol=P.fc||S.fc,fwv=P.fw!=null?P.fw:S.fw,bst=P.bstyle||S.bstyle;
   const PAL=['#8b9b8d','#bba88e','#7f8ba3','#c7b8a8','#9aa89c','#ab949c','#a3b0b8','#c2a99a','#8e9a86'];
   x.fillStyle=bg;x.fillRect(0,0,W,H);
@@ -62,16 +62,61 @@ lays.firstChild.classList.add('on');
 
 const pt=e=>{const b=cv.getBoundingClientRect(),k=cv.width/b.width;return[(e.clientX-b.left)*k,(e.clientY-b.top)*k]};
 const hit=(x,y)=>{let i=-1;R.forEach((r,j)=>{let qx=x,qy=y;if(r.rot){const cx=r.x+r.w/2,cy=r.y+r.h/2,a=-r.rot*Math.PI/180,dx=x-cx,dy=y-cy;qx=cx+dx*Math.cos(a)-dy*Math.sin(a);qy=cy+dx*Math.sin(a)+dy*Math.cos(a)}if(qx>=r.x&&qx<=r.x+r.w&&qy>=r.y&&qy<=r.y+r.h)i=j});return i};
+/* kanvas bebas: kotak hanya ada bila berisi foto, foto bebas digeser dan diubah ukurannya */
+function isFreeLayout(){const L=LAY[S.lay],F=LAY.bebas;return !!(L&&F&&L[1]===F[1])}
+function freeSlot(){for(let j=0;j<cells.length;j++)if(!cells[j].imgs.length)return j;return sel}
+/* titik sudut kanan bawah kotak terpilih (ikut putaran kotak) */
+function hpt(r){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=r.w/2,dy=r.h/2,a=(r.rot||0)*Math.PI/180;return[cx+dx*Math.cos(a)-dy*Math.sin(a),cy+dx*Math.sin(a)+dy*Math.cos(a)]}
+function handleHit(x,y){
+  const r=R[sel];if(!r||r.hid||r.q||!cells[sel]||!cells[sel].imgs.length)return false;
+  const sc=cv.width/(cv.getBoundingClientRect().width||cv.width),s=16*sc,p=hpt(r);
+  return Math.abs(x-p[0])<=s&&Math.abs(y-p[1])<=s;
+}
+/* dekati tepi/bingkai kotak berbingkai = pegang untuk memindahkan kotak */
+function frameHit(i,x,y){
+  const r=R[i];if(!r||!r.f||r.q)return false;
+  const sc=cv.width/(cv.getBoundingClientRect().width||cv.width),gap=12*sc;
+  const dx=Math.max(r.x-x,0,x-(r.x+r.w)),dy=Math.max(r.y-y,0,y-(r.y+r.h)),out=dx>0||dy>0;
+  const d=out?Math.hypot(dx,dy):Math.min(x-r.x,r.x+r.w-x,y-r.y,r.y+r.h-y);
+  return d<=(out?gap:gap*.7);
+}
+/* kotak sumber kecil (penghubung) di Detail Zoom bisa digeser sendiri */
+function zoomBoxes(){
+  /* berlaku juga untuk template simpanan (★) yang dasarnya Detail Zoom */
+  const L=LAY[S.lay],Z=LAY.y_zoom;
+  return L&&Z&&window.__yzoomBoxes&&L[1]===Z[1]?window.__yzoomBoxes(cv.width,cv.height):null;
+}
+function srcBoxHit(x,y){
+  const bx=zoomBoxes();if(!bx)return -1;
+  const sc=cv.width/(cv.getBoundingClientRect().width||cv.width),gap=8*sc;
+  return bx.findIndex(b=>x>=b.x-gap&&x<=b.x+b.w+gap&&y>=b.y-gap&&y<=b.y+b.h+gap);
+}
 cv.onpointerdown=e=>{
   const[x,y]=pt(e),ii=ihit(x,y);
   if(ii>=0){isel=ii;const a=items[ii];idrag={dx:x-a.x*cv.width,dy:y-a.y*cv.height};cv.setPointerCapture(e.pointerId);iui();return}
   if(isel>=0){isel=-1;iui()}
+  if(sel>=0&&handleHit(x,y)){const r=R[sel],c=cells[sel],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});
+    drag={rh:true,from:sel,x0:x,y0:y,w0:r.w,h0:r.h,bw:r.w-(g.dw||0)*cv.width,bh:r.h-(g.dh||0)*cv.height,rot:r.rot||0};cv.setPointerCapture(e.pointerId);return}
+  const bi=srcBoxHit(x,y);
+  if(bi>=0){const c=cells[bi+1];sel=bi+1;const g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});const b0={...zoomBoxes()[bi]};drag={x0:x,y0:y,from:bi+1,bx:true,b0,sx:g.sx||0,sy:g.sy||0};cv.setPointerCapture(e.pointerId);ui();return}
   const i=hit(x,y);if(i<0)return;
-  sel=i;drag={x,y,from:i,o:{ox:cells[i].ox,oy:cells[i].oy},sw:false,over:-1,px:x,py:y};cv.setPointerCapture(e.pointerId);ui();
+  sel=i;
+  if(frameHit(i,x,y)||isFreeLayout()){drag={x,y,from:i,mv:true};cv.setPointerCapture(e.pointerId);ui();return}
+  drag={x,y,from:i,o:{ox:cells[i].ox,oy:cells[i].oy},sw:false,over:-1,px:x,py:y};cv.setPointerCapture(e.pointerId);ui();
 };
 cv.onpointermove=e=>{
   if(idrag){const[x,y]=pt(e),a=items[isel];if(a){a.x=Math.max(0,Math.min(1,(x-idrag.dx)/cv.width));a.y=Math.max(0,Math.min(1,(y-idrag.dy)/cv.height))}return}
-  if(!drag)return;const[x,y]=pt(e),f=drag.from,r=R[f],c=cells[f];
+  if(!drag)return;const[x,y]=pt(e);
+  if(drag.rh){const c=cells[drag.from],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0}),r=R[drag.from];if(!r){drag=null;return}
+    const a=drag.rot*Math.PI/180,dx=x-drag.x0,dy=y-drag.y0,lx=dx*Math.cos(a)+dy*Math.sin(a),ly=-dx*Math.sin(a)+dy*Math.cos(a);
+    const minS=Math.max(50,Math.min(cv.width,cv.height)*.06);
+    const nw=Math.max(minS,Math.min(cv.width-r.x,drag.w0+lx)),nh=Math.max(minS,Math.min(cv.height-r.y,drag.h0+ly));
+    g.dw=(nw-drag.bw)/cv.width;g.dh=(nh-drag.bh)/cv.height;return}
+  if(drag.mv){const c=cells[drag.from],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});g.dx=Math.max(-.75,Math.min(.75,(g.dx||0)+(x-drag.x)/cv.width));g.dy=Math.max(-.75,Math.min(.75,(g.dy||0)+(y-drag.y)/cv.height));drag.x=x;drag.y=y;return}
+  if(drag.bx){const c=cells[drag.from],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0}),b=drag.b0;
+    const nx=Math.max(0,Math.min(cv.width-b.w,b.x+x-drag.x0)),ny=Math.max(0,Math.min(cv.height-b.h,b.y+y-drag.y0));
+    g.sx=drag.sx+(nx-b.x)/cv.width;g.sy=drag.sy+(ny-b.y)/cv.height;return}
+  const f=drag.from,r=R[f],c=cells[f];
   const out=x<r.x||x>r.x+r.w||y<r.y||y>r.y+r.h;
   drag.sw=out&&!r.q;drag.px=x;drag.py=y;
   if(drag.sw){c.ox=drag.o.ox;c.oy=drag.o.oy;const j=hit(x,y);drag.over=j>=0&&j!=f&&!R[j].q?j:-1}
@@ -80,10 +125,37 @@ cv.onpointermove=e=>{
 };
 cv.onpointerup=()=>{
   idrag=null;
+  if(drag&&(drag.mv||drag.bx||drag.rh)){drag=null;ui();return}
   if(drag&&drag.sw&&drag.over>=0){const a=drag.from,b=drag.over;{const ga=cells[a].g,gb=cells[b].g;[cells[a],cells[b]]=[cells[b],cells[a]];cells[a].g=ga;cells[b].g=gb}sel=b;ui()}
   drag=null;
 };
 cv.onpointercancel=()=>{drag=null;idrag=null};
+/* bentuk kotak terpilih: persegi, potret, lanskap (luas tetap, titik tengah tetap) */
+function setAspect(ratio){
+  const r=R[sel],c=cells[sel];if(!r||r.hid)return;
+  const W=cv.width,H=cv.height,g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});
+  const bx=r.x-(g.dx||0)*W,bw=r.w-(g.dw||0)*W,bh=r.h-(g.dh||0)*H;
+  const by=r.y-(g.dy||0)*H,cx=r.x+r.w/2,cy=r.y+r.h/2,A=r.w*r.h;
+  let nw=Math.sqrt(A*ratio),nh=nw/ratio,k=1;
+  if(nw>W*.96)k=Math.min(k,W*.96/nw);if(nh>H*.96)k=Math.min(k,H*.96/nh);
+  nw*=k;nh*=k;
+  const nx=Math.max(0,Math.min(W-nw,cx-nw/2)),ny=Math.max(0,Math.min(H-nh,cy-nh/2));
+  g.dw=(nw-bw)/W;g.dh=(nh-bh)/H;g.dx=(nx-bx)/W;g.dy=(ny-by)/H;ui();
+}
+['ar11','ar45','ar32'].forEach((id,j)=>{const e=$(id);if(e)e.onclick=()=>setAspect([1,4/5,3/2][j])});
+/* pegangan sudut untuk ukuran bebas kotak terpilih */
+function resizeHandle(){
+  if(exporting||window.PREV||sel<0||!R[sel])return;
+  const r=R[sel];if(r.hid||r.q||!cells[sel]||!cells[sel].imgs.length)return;
+  const p=hpt(r),sc=cv.width/(cv.getBoundingClientRect().width||cv.width),s=13*sc;
+  ctx.save();ctx.translate(p[0],p[1]);ctx.rotate((r.rot||0)*Math.PI/180);
+  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=4*sc;ctx.fillStyle='#ffffff';
+  ctx.beginPath();ctx.rect(-s/2,-s/2,s,s);ctx.fill();ctx.shadowColor='transparent';
+  ctx.strokeStyle=S.ac;ctx.lineWidth=Math.max(2,2.4*sc);ctx.stroke();
+  ctx.lineWidth=Math.max(1.4,1.8*sc);ctx.beginPath();ctx.moveTo(-s*.18,s*.3);ctx.lineTo(s*.3,-s*.18);ctx.moveTo(-s*.02,s*.3);ctx.lineTo(s*.3,s*.02);ctx.stroke();
+  ctx.restore();
+}
+const _drawUI=draw;draw=function(t){_drawUI(t);resizeHandle()};
 /* dblclick diatur di blok stiker */
 
 const loadImg=f=>new Promise(res=>{
@@ -115,7 +187,7 @@ $('file').onchange=async e=>{
   const bad=[];
   for(const f of fs){
     const im=f.type.startsWith('video/')?await loadVideo(f):await loadImg(f);if(!im){bad.push(f.name);continue}
-    const i=spread?(spread=='auto'?k++%R.length:(sel+k++)%R.length):sel;cells[i].imgs.push(im);
+    const i=spread?(spread=='auto'?k++%R.length:(sel+k++)%R.length):(isFreeLayout()?freeSlot():sel);cells[i].imgs.push(im);
   }
   ui();
   if(bad.length)alert('File ini tidak bisa dibaca (format tidak didukung HP atau browser ini):\n'+bad.join('\n')+'\n\nUntuk video, coba MP4 (H.264).');

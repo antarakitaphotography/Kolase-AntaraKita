@@ -79,6 +79,7 @@
 </div>
 <div class="row"><button id="bgb">Gambar latar</button><button id="bgx">Hapus</button></div>
 <label>Gelapkan gambar<input id="dim" type="range" min="0" max=".8" step=".05"></label>
+<p class="h">Latar warna dan gambar latar berlaku untuk slide yang sedang dibuka. Pindah slide, lalu atur latar sendiri untuk slide itu.</p>
 <input id="bgf" type="file" accept="image/*" hidden>
 <label>Butiran film (grain)<input id="grain" type="range" min="0" max="1" step=".05"></label>
 <h3>Logo studio</h3>
@@ -97,15 +98,18 @@
 <label>Jeda antar kotak<input id="stag" type="range" min="0" max="1.5" step=".05"></label>
 
 <h3>Kotak terpilih: <span id="selname">1</span></h3>
-<p class="h">Klik kotak di kanvas. Seret di dalam kotak untuk menggeser foto, atau seret keluar dari kotak ke kotak lain untuk menukar posisinya. Klik dua kali untuk menambah foto. Tiap kotak boleh berisi banyak foto, nanti bergantian dengan transisi.</p>
+<p class="h">Klik kotak di kanvas. Seret di dalam kotak untuk menggeser foto, atau seret keluar dari kotak ke kotak lain untuk menukar posisinya. Klik dua kali untuk menambah foto. Seret tepi bingkai kotak berbingkai (misalnya kotak detail di Detail Zoom) untuk memindahkan kotak. Di Detail Zoom, seret kotak putih kecil (sumber garis) untuk memindahkannya sendiri; garis ikut menyesuaikan. Di template Kanvas Bebas, tidak ada kotak kosong: foto muncul saat ditambahkan, lalu seret fotonya untuk memindahkannya dengan bebas dan seret sudut kanan bawah kotak terpilih untuk mengubah ukurannya. Tiap kotak boleh berisi banyak foto, nanti bergantian dengan transisi.</p>
 <div class="row"><button id="add">Tambah foto</button><button id="clr">Kosongkan</button></div>
+<p class="h">Bisa juga seret foto dari komputer atau HP lalu lepas ke kotak di kanvas. Beberapa foto sekaligus akan dibagi ke kotak-kotak mulai kotak tujuan.</p>
 <button id="all">Sebar banyak foto ke semua kotak</button>
 <label>Zoom foto<input id="zoom" type="range" min="1" max="3" step=".01"></label>
 <label>Geser kotak kiri-kanan<input id="gdx" type="range" min="-.5" max=".5" step=".005"></label>
 <label>Geser kotak atas-bawah<input id="gdy" type="range" min="-.5" max=".5" step=".005"></label>
-<label>Lebar kotak<input id="gdw" type="range" min="-.4" max=".4" step=".005"></label>
-<label>Tinggi kotak<input id="gdh" type="range" min="-.4" max=".4" step=".005"></label>
+<label>Lebar kotak<input id="gdw" type="range" min="-.45" max="1.5" step=".005"></label>
+<label>Tinggi kotak<input id="gdh" type="range" min="-.45" max="1.5" step=".005"></label>
 <label>Putar kotak (derajat)<input id="gdr" type="range" min="-20" max="20" step=".5"></label>
+<div class="row"><button id="ar11" type="button">Persegi 1:1</button><button id="ar45" type="button">Potret 4:5</button><button id="ar32" type="button">Lanskap 3:2</button></div>
+<p class="h">Tombol bentuk kotak di atas berlaku untuk kotak terpilih: persegi, potret, atau lanskap. Untuk ukuran bebas, seret kotak kecil di sudut kanan bawah kotak terpilih pada kanvas.</p>
 <label>Hitam putih<input id="flbw" type="range" min="0" max="1" step=".05"></label>
 <label>Kecerahan<input id="flbr" type="range" min=".5" max="1.5" step=".05"></label>
 <label>Kontras<input id="flct" type="range" min=".5" max="1.5" step=".05"></label>
@@ -176,16 +180,20 @@
 <p class="h" id="pmsg">Tersimpan otomatis beberapa detik setelah Anda mengubah sesuatu. Datanya hanya ada di perangkat ini.</p>
 </aside>
 
-<script src="js/core.js" defer></script>
-<script src="js/layouts2.js" defer></script>
+<script src="js/core.js?v=21" defer></script>
+<script src="js/layouts2.js?v=20" defer></script>
 <script src="js/layouts3.js" defer></script>
 <script src="js/layouts4.js" defer></script>
-<script src="js/ui.js" defer></script>
-<script src="js/carousel.js" defer></script>
+<script src="js/layouts5.js?v=20" defer></script>
+<script src="js/smart.js" defer></script>
+<script src="js/ui.js?v=21" defer></script>
+<script src="js/drop.js?v=20" defer></script>
+<script src="js/carousel.js?v=21" defer></script>
 <script src="js/audio.js" defer></script>
-<script src="js/storage.js" defer></script>
+<script src="js/storage.js?v=21" defer></script>
 <script src="js/extras.js" defer></script>
 <script src="js/filter.js" defer></script>
+<script src="js/bulk.js" defer></script>
 <script src="js/mobile.js" defer></script>
 <script src="js/hapus.js" defer></script>
 <script src="js/picker.js" defer></script>

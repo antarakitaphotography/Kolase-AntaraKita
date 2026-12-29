@@ -28,13 +28,17 @@ label{display:block;color:var(--mu);font-size:12.5px;margin:4px 0}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:10px;max-width:420px}dialog::backdrop{background:#000a}dialog li{margin:6px 0}
 
 aside>section{margin-top:18px}section>h3{margin-top:0}
-#tabs{display:none}
+aside section{display:none}aside section.on{display:block}
+#tabs{display:flex;flex-wrap:wrap;gap:3px;position:sticky;top:0;z-index:6;background:var(--pn);padding:12px 0 8px;margin-top:-12px}
+#tabs button{flex:1 1 auto;width:auto;margin:0;padding:8px 2px;font-size:12px;white-space:nowrap}
+#tabs #undo2,#tabs #redo2,#tabs #pvbtn2{display:none}
 @media(max-width:820px){
   main{flex-direction:column;gap:6px}
-  #tabs{display:flex;gap:6px;width:100%;overflow-x:auto;padding:2px 0 0;scrollbar-width:none}
-  #tabs button{flex:none;width:auto;margin:0;padding:9px 14px;white-space:nowrap}
-  #tabs #undo2,#tabs #redo2{width:46px;padding:9px 0;font-size:17px}
-  aside section{display:none;margin-top:6px}aside section.on{display:block}
+  #tabs{display:flex;gap:6px;width:100%;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 0;margin-top:0;scrollbar-width:none;position:static}
+  #tabs button{flex:none;width:auto;margin:0;padding:9px 14px;white-space:nowrap;font-size:14px}
+  #tabs #undo2,#tabs #redo2{display:block;width:46px;padding:9px 0;font-size:17px}
+  #tabs #pvbtn2{display:block}
+  aside section{margin-top:6px}
   aside{padding-bottom:96px}
 }
 

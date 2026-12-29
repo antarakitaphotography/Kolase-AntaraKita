@@ -38,7 +38,7 @@
   window.phcount=k=>{
     const v=LAY[k];if(!v)return 0;
     const sp=S.pano;S.pano=(v[2]&&v[2].pano>1)?v[2].pano:0;
-    let n=0;try{n=v[1](96,120).c.filter(r=>!r.q).length}catch(e){}
+    let n=0;try{n=v[1](96,120).c.filter(r=>!r.q&&!r.hid).length}catch(e){}
     S.pano=sp;return n;
   };
 })();

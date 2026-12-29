@@ -3,7 +3,7 @@ const OC=[];let SL=null,ctx=cv.getContext('2d');
 const S={lay:'oval',title:'SINTA & MUKHLAS',sub:'',foot:'PHOTO BY ANTARA KITA',font:'Cinzel',ts:1,bg:'#25402f',txt:'#f1ece0',ac:'#c9b27c',trans:'rand',hold:1.8,tdur:.55,stag:.35,dur:0,vol:1,fade:true,bw:1080,bh:1350,pano:0,beat:false,bpc:2,bfont:'Jost',qfont:'Dancing Script',quote2:'',ls:.14,wms:.18,wmo:.9,wmp:'br',grain:0,safe:false,quote:'Two souls, one timeless story.',wl:'a story|by|Antara Kita',wr:'the|moment|S & M',shape:'oval',bstyle:'scallop',fc:'#ecebe6',fw:.06,dim:.25,fz:1.25};
 let csel=0,FRM=0,noPre=0,slides=[],cur=0,BG=null,FR=null,WM=null,cells=Array.from({length:9},()=>({imgs:[],zoom:1,ox:0,oy:0})),sel=0,exporting=false,t0=performance.now(),T=0,R=[],drag=null,spread=false;
 
-const K=['lay','title','sub','foot','quote','wl','wr','shape','bstyle','fc','fw','bg','txt','pano','font','bfont','qfont','quote2','ls'];
+const K=['lay','title','sub','foot','quote','wl','wr','shape','bstyle','fc','fw','bg','txt','pano','font','bfont','qfont','quote2','ls','layData'];
 const syn=()=>{K.forEach(k=>{const e=$(k);if(e)e.value=S[k]});['font','bfont','qfont'].forEach(k=>document.fonts.load('20px "'+S[k]+'"'))};
 const VIDS=new Set();
 const QC={1:['#f6f2ec','#1b2a4a'],2:['#a73a14','#f6f2ec'],3:['#efe6d8','#8c1f12']};
@@ -93,6 +93,8 @@ function dec(a){
   const[x,y,w,h,c,k]=a;
   if(k=='gr'||k=='grt'){const g=ctx.createLinearGradient(0,y,0,y+h),z='rgba(0,0,0,0)';g.addColorStop(0,k=='gr'?z:c);g.addColorStop(1,k=='gr'?c:z);ctx.fillStyle=g;ctx.fillRect(x,y,w,h);return}
   const col=c=='bg'?S.bg:c=='txt'?S.txt:c;
+  if(k=='ln'){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=a[6]||1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);ctx.stroke();ctx.restore();return}
+  if(k=='bx'){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=a[6]||1.5;ctx.strokeRect(x,y,w,h);ctx.restore();return}
   if(k=='rot'){ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((a[6]||0)*Math.PI/180);if(a[7]){ctx.shadowColor='#0007';ctx.shadowBlur=w*.03;ctx.shadowOffsetY=w*.012}ctx.fillStyle=col;ctx.fillRect(-w/2,-h/2,w,h);ctx.restore();return}
   if(k=='wv'){ctx.fillStyle=col;ctx.fillRect(x,y,w,h);ctx.fillStyle=weavePat();ctx.fillRect(x,y,w,h);return}
   if(k=='nz'){ctx.fillStyle=col;ctx.fillRect(x,y,w,h);ctx.save();ctx.globalAlpha=.55;ctx.globalCompositeOperation='overlay';ctx.fillStyle=ctx.createPattern(GR,'repeat');ctx.fillRect(x,y,w,h);ctx.restore();return}
@@ -246,7 +248,7 @@ function draw(t){
   const g=ctx.createRadialGradient(w/2,h*.4,0,w/2,h*.4,Math.max(w,h)*.8);
   g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(0,0,0,.25)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
   (L.d||[]).forEach(dec);L.t.forEach(a=>tx(...a));(L.l||[]).forEach(a=>lst(...a));
-  R.forEach((r,i)=>{if(S.fall)r.f=1;rotWrap(r,()=>{if(r.f&&!FR)frame(r);cell(r,i,t)});if(r.f&&FR){const z=S.fz,w=r.w*z,h=r.h*z;ctx.drawImage(FR,r.x+r.w/2-w/2,r.y+r.h/2-h/2,w,h)}});
+  R.forEach((r,i)=>{if(r.hid)return;if(S.fall)r.f=1;rotWrap(r,()=>{if(r.f&&!FR)frame(r);cell(r,i,t)});if(r.f&&FR){const z=S.fz,w=r.w*z,h=r.h*z;ctx.drawImage(FR,r.x+r.w/2-w/2,r.y+r.h/2-h/2,w,h)}});
   (L.d2||[]).forEach(dec);
   (L.qp||[]).forEach(a=>qtx(...a));
   items.forEach(a=>drawItem(a,!exporting&&items[isel]===a));
@@ -254,7 +256,7 @@ function draw(t){
   if(WM){const n=S.pano>1?S.pano:1;for(let i=0;i<n;i++)drawWM(i*S.bw)}
   if(!exporting&&S.safe){const n=S.pano>1?S.pano:1;ctx.fillStyle='rgba(255,60,60,.16)';for(let i=0;i<n;i++){ctx.fillRect(i*S.bw,0,S.bw,h*.13);ctx.fillRect(i*S.bw,h*.82,S.bw,h*.18)}}
   if(!exporting&&S.pano>1){const u=w/S.pano;ctx.save();ctx.setLineDash([16,12]);ctx.lineWidth=3;ctx.strokeStyle='rgba(201,178,124,.75)';for(let i=1;i<S.pano;i++){ctx.beginPath();ctx.moveTo(i*u,0);ctx.lineTo(i*u,h);ctx.stroke()}ctx.restore()}
-  if(!exporting&&R[sel]){ctx.save();ctx.setLineDash([14,10]);ctx.lineWidth=4;ctx.strokeStyle=S.ac;rotWrap(R[sel],()=>{path(R[sel]);ctx.stroke()});ctx.restore()}
+  if(!exporting&&R[sel]&&!R[sel].hid){ctx.save();ctx.setLineDash([14,10]);ctx.lineWidth=4;ctx.strokeStyle=S.ac;rotWrap(R[sel],()=>{path(R[sel]);ctx.stroke()});ctx.restore()}
   if(!exporting&&drag&&drag.sw){
     const j=drag.over;
     if(j>=0){ctx.save();ctx.fillStyle='rgba(201,178,124,.28)';path(R[j]);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=S.ac;ctx.setLineDash([]);ctx.stroke();ctx.restore()}

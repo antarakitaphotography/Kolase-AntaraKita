@@ -13,7 +13,11 @@
   });
   const nav=document.createElement('nav');nav.id='tabs';
   nav.innerHTML='<button id="undo2" aria-label="Urungkan">↶</button><button id="redo2" aria-label="Ulangi">↷</button>'+TABS.map(([k,n])=>'<button data-t="'+k+'">'+n+'</button>').join('');
-  document.querySelector('main').appendChild(nav);
+  const main=document.querySelector('main');
+  const mq=matchMedia('(max-width:820px)');
+  function place(){if(mq.matches)main.appendChild(nav);else ae.insertBefore(nav,ae.firstChild)}
+  place();
+  if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);
   function show(k){
     ae.querySelectorAll(':scope>section').forEach(s=>s.classList.toggle('on',s.dataset.tab==k));
     nav.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==k));
