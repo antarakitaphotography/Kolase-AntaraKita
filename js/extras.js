@@ -90,10 +90,6 @@ async function saveAllImages(){
   try{for(let i=0;i<slides.length;i++){$('st').textContent='Membuat gambar slide '+(i+1)+' dari '+slides.length+'…';load(i);await shot('kolase-'+nn(i),0);await wait(150)}}
   finally{window.NODL=false;load(keep)}
   const files=LASTF.slice();
-  if(navigator.canShare&&navigator.canShare({files})){
-    try{await navigator.share({files,title:'Kolase'});$('st').textContent=files.length+' gambar dibagikan. Pilih Simpan ke galeri untuk menyimpannya.';return}
-    catch(err){if(err&&err.name=='AbortError'){$('st').textContent='Dibatalkan. Tekan "Bagikan hasil terakhir" untuk mencoba lagi.';return}}
-  }
   for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);await wait(450)}
   $('st').textContent=files.length+' gambar diunduh.';
 }
