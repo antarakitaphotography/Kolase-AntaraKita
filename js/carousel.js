@@ -17,6 +17,12 @@ $('sdemo').onclick=()=>{
   if(slides.some(o=>o.cells.some(c=>c.imgs.length))||cells.some(c=>c.imgs.length)){if(!confirm('Ganti semua slide dengan susunan contoh? Foto yang sudah diunggah akan hilang.'))return}
   slides[cur]=snap();const b=slides[cur];slides=['tiles6','stag2','ticket','stamp2','spread','half','overlap','stamp1'].map(k=>({...b,...(LAY[k][2]||{}),lay:k,cells:newCells(),items:[]}));load(0);
 };
+$('scar').onclick=()=>{
+  if(slides.some(o=>o.cells.some(c=>c.imgs.length))||cells.some(c=>c.imgs.length)){if(!confirm('Ganti semua slide dengan carousel aesthetic 5 slide? Foto yang sudah diunggah akan hilang.'))return}
+  slides[cur]=snap();const b=slides[cur],keys=['aes_cover','aes_detail','aes_main','aes_quote','aes_close'];
+  slides=keys.map(k=>({...b,...(LAY[k][2]||{}),lay:k,cells:newCells(),items:(LAY[k][3]||[]).map(a=>({...a})),bgimg:null,pano:0}));
+  load(0);
+};
 ['dx','dy','dw','dh','dr'].forEach(k=>{$('g'+k).oninput=e=>{const c=cells[sel],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});g[k]=+e.target.value}});
 $('greset').onclick=()=>{delete cells[sel].g;delete cells[sel].fl;ui()};
 /* stiker dan teks bebas */

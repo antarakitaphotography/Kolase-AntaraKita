@@ -1,6 +1,6 @@
 const $=i=>document.getElementById(i),cv=$('cv'),oc=document.createElement('canvas'),outc=document.createElement('canvas'),octx=outc.getContext('2d');
 const OC=[];let SL=null,ctx=cv.getContext('2d');
-const S={lay:'oval',title:'SINTA & MUKHLAS',sub:'',foot:'PHOTO BY ANTARA KITA',font:'Cinzel',ts:1,bg:'#25402f',txt:'#f1ece0',ac:'#c9b27c',trans:'rand',hold:1.8,tdur:.55,stag:.35,dur:0,vol:1,fade:true,bw:1080,bh:1350,pano:0,beat:false,bpc:2,bfont:'Jost',qfont:'Dancing Script',quote2:'',ls:.14,wms:.18,wmo:.9,wmp:'br',grain:0,safe:false,quote:'Two souls, one timeless story.',wl:'a story|by|Antara Kita',wr:'the|moment|S & M',shape:'oval',bstyle:'scallop',fc:'#ecebe6',fw:.06,dim:.25,fz:1.25,frx:0,fry:0};
+const S={lay:'oval',title:'SINTA & MUKHLAS',sub:'',foot:'PHOTO BY ANTARA KITA',font:'Cinzel',ts:1,bg:'#25402f',txt:'#f1ece0',ac:'#c9b27c',trans:'rand',hold:1.8,tdur:.55,stag:.35,dur:0,vol:1,fade:true,bw:1080,bh:1350,pano:0,beat:false,bpc:2,bfont:'Jost',qfont:'Dancing Script',quote2:'',ls:.14,wms:.18,wmo:.9,wmp:'br',grain:0,safe:false,quote:'Two souls, one timeless story.',wl:'a story|by|Antara Kita',wr:'the|moment|S & M',shape:'oval',bstyle:'scallop',fc:'#ecebe6',fw:.06,dim:.25,fz:1,frx:0,fry:0};
 let csel=0,FRM=0,noPre=0,slides=[],cur=0,BG=null,FR=null,WM=null,cells=Array.from({length:9},()=>({imgs:[],zoom:1,ox:0,oy:0})),sel=0,exporting=false,t0=performance.now(),T=0,R=[],drag=null,spread=false;
 
 const K=['lay','title','sub','foot','quote','wl','wr','shape','bstyle','fc','fw','bg','txt','pano','font','bfont','qfont','quote2','ls','layData','frx','fry'];
@@ -134,6 +134,23 @@ function rotWrap(r,fn){
   const cx=r.x+r.w/2,cy=r.y+r.h/2;ctx.save();ctx.translate(cx,cy);ctx.rotate(r.rot*Math.PI/180);ctx.translate(-cx,-cy);
   try{fn()}finally{ctx.restore()}
 }
+function holeOf(c){
+  const W=c.width,H=c.height;let d;try{d=c.getContext('2d').getImageData(0,0,W,H).data}catch(e){return{cx:W/2,cy:H/2,w:W,h:H,hole:0}}
+  const A=(px,py)=>d[(py*W+px)*4+3],T=24,cx=W>>1,cy=H>>1;
+  if(A(cx,cy)>T)return{cx:W/2,cy:H/2,w:W,h:H,hole:0};
+  let l=cx,r=cx,t=cy,b=cy;
+  while(l>0&&A(l-1,cy)<=T)l--;while(r<W-1&&A(r+1,cy)<=T)r++;
+  while(t>0&&A(cx,t-1)<=T)t--;while(b<H-1&&A(cx,b+1)<=T)b++;
+  return{cx:(l+r)/2,cy:(t+b)/2,w:Math.max(1,r-l+1),h:Math.max(1,b-t+1),hole:1};
+}
+function frameHole(im){return im._ho||(im._ho=holeOf(im))}
+/* kotak gambar frame PNG: bentuk tidak gepeng, lubang frame pas di dalam kotak foto */
+function frameBox(r,fr){
+  fr=fr||FR;const ho=frameHole(fr),z=S.fz;
+  const s=ho.hole?Math.min(r.w/ho.w,r.h/ho.h)*z:Math.max(r.w/fr.width,r.h/fr.height)*z;
+  const w=fr.width*s,h=fr.height*s;
+  return[r.x+r.w/2-ho.cx*s+(S.frx||0),r.y+r.h/2-ho.cy*s+(S.fry||0),w,h];
+}
 function frame(r){
   const st=r.bs||S.bstyle;if(st=='none')return;const th=r.w*(r.fw||S.fw),col=r.fc||S.fc;
   ctx.save();ctx.fillStyle=ctx.strokeStyle=col;
@@ -249,7 +266,7 @@ function draw(t){
   g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(0,0,0,.25)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
   if(S.grain>0){ctx.save();ctx.globalAlpha=S.grain*.3;ctx.globalCompositeOperation='overlay';ctx.fillStyle=ctx.createPattern(GR,'repeat');ctx.fillRect(0,0,w,h);ctx.restore()}
   (L.d||[]).forEach(dec);L.t.forEach(a=>tx(...a));(L.l||[]).forEach(a=>lst(...a));
-  R.forEach((r,i)=>{if(r.hid)return;if(S.fall)r.f=1;rotWrap(r,()=>{if(r.f&&!FR)frame(r);cell(r,i,t)});if(r.f&&FR){const z=S.fz,w=r.w*z,h=r.h*z;ctx.drawImage(FR,r.x+r.w/2-w/2+(S.frx||0),r.y+r.h/2-h/2+(S.fry||0),w,h)}});
+  R.forEach((r,i)=>{if(r.hid)return;if(S.fall)r.f=1;rotWrap(r,()=>{if(r.f&&!FR)frame(r);cell(r,i,t)});if(r.f&&FR){const b=frameBox(r);ctx.drawImage(FR,b[0],b[1],b[2],b[3])}});
   (L.d2||[]).forEach(dec);
   (L.qp||[]).forEach(a=>qtx(...a));
   items.forEach(a=>drawItem(a,!exporting&&items[isel]===a));

@@ -22,6 +22,7 @@
 <div class="row"><button id="sadd">+ Slide</button><button id="sdup">Duplikat</button><button id="sdel">Hapus</button></div>
 <div class="row"><button id="sl">Pindah ←</button><button id="sr">Pindah →</button></div>
 <button id="sdemo">Isi susunan contoh 8 slide</button>
+<button id="scar">Isi carousel aesthetic 5 slide</button>
 <p class="h">Tiap slide punya template, foto, teks, font, warna latar, dan gaya bingkai sendiri. Animasi dan ukuran berlaku untuk semua slide.</p>
 
 <h3>Ukuran</h3>
@@ -44,13 +45,16 @@
 <p class="h" id="autoh" hidden>Pilih banyak foto sekaligus. Foto dibagi bergiliran ke 4 kotak dan tiap kotak jadi slideshow sendiri.</p>
 
 <h3>Bingkai</h3>
+<label>Bingkai siap pakai (klik untuk pakai)</label>
+<div id="frgal" class="chips" style="grid-template-columns:repeat(4,1fr)"></div>
 <div class="row"><select id="shape"><option value="oval">Oval</option><option value="circle">Lingkaran</option><option value="arch">Lengkung</option><option value="rounded">Sudut membulat</option><option value="rect">Persegi</option><option value="hexa">Segi enam</option><option value="octa">Segi delapan</option><option value="diamond">Belah ketupat</option><option value="heart">Hati</option></select>
 <select id="bstyle"><option value="scallop">Bergerigi</option><option value="solid">Polos</option><option value="double">Garis ganda</option><option value="stamp">Perangko</option><option value="gold">Emas mengilap</option><option value="goldline">Garis emas ganda</option><option value="line">Garis tipis</option><option value="glow">Bercahaya</option><option value="dots">Titik-titik</option><option value="none">Tanpa bingkai</option></select></div>
 <div class="row"><label>Warna<input id="fc" type="color"></label><label>Tebal<input id="fw" type="range" min=".01" max=".18" step=".005"></label></div>
-<div class="row"><button id="frb">Frame PNG sendiri</button><button id="frx">Hapus</button></div>
-<label>Ukuran frame PNG<input id="fz" type="range" min="1" max="2" step=".01"></label>
-<input id="frf" type="file" accept="image/png,image/webp" hidden>
-<p class="h">Pakai PNG transparan (bagian tengahnya bolong), misalnya frame emas ornamen. Atur slider sampai lubangnya pas dengan foto, dan pilih bentuk bingkai yang mirip lubangnya. Saat PNG aktif, gaya tepi bawaan tidak dipakai. Frame juga bisa digeser dengan mouse (klik lalu seret).</p>
+<div class="row"><button id="frb">Unggah frame PNG</button><button id="frx">Hapus frame</button></div>
+<button id="frpas">Pas &amp; tengahkan frame</button>
+<label>Ukuran frame PNG<input id="fz" type="range" min=".5" max="2.5" step=".01"></label>
+<input id="frf" type="file" accept="image/png,image/webp" multiple hidden>
+<p class="h">Pilih bingkai siap pakai di atas, atau unggah beberapa PNG transparan (bagian tengahnya bolong) sekaligus. File yang diunggah masuk ke daftar di atas dan tersimpan di perangkat ini, jadi lain kali tinggal pilih tanpa unggah ulang. Frame otomatis menyesuaikan ukuran dan bentuknya dengan kotak foto, tidak gepeng. Atur slider untuk memperbesar atau memperkecil, seret frame di kanvas untuk menggeser. Garis bantu muncul saat frame atau kotak pas di tengah. Saat PNG aktif, gaya tepi bawaan tidak dipakai.</p>
 <label><input id="fall" type="checkbox" style="width:auto;margin-right:6px">Bingkai di semua kotak</label>
 <p class="h">Tanpa dicentang, bingkai hanya muncul di template Bingkai dan Trio.</p>
 
@@ -180,18 +184,20 @@
 <p class="h" id="pmsg">Tersimpan otomatis beberapa detik setelah Anda mengubah sesuatu. Datanya hanya ada di perangkat ini.</p>
 </aside>
 
-<script src="js/core.js?v=24" defer></script>
+<script src="js/core.js?v=25" defer></script>
 <script src="js/layouts2.js?v=20" defer></script>
 <script src="js/layouts3.js" defer></script>
 <script src="js/layouts4.js" defer></script>
-<script src="js/layouts5.js?v=20" defer></script>
+<script src="js/layouts5.js?v=27" defer></script>
 <script src="js/smart.js?v=25" defer></script>
-<script src="js/ui.js?v=24" defer></script>
+<script src="js/ui.js?v=25" defer></script>
 <script src="js/drop.js?v=20" defer></script>
-<script src="js/carousel.js?v=25" defer></script>
+<script src="js/carousel.js?v=26" defer></script>
 <script src="js/audio.js" defer></script>
 <script src="js/storage.js?v=24" defer></script>
 <script src="js/extras.js?v=25" defer></script>
+<script src="js/frames-data.js?v=1" defer></script>
+<script src="js/frames.js?v=2" defer></script>
 <script src="js/filter.js" defer></script>
 <script src="js/bulk.js" defer></script>
 <script src="js/mobile.js" defer></script>

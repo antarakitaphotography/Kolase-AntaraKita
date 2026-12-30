@@ -91,7 +91,10 @@ function srcBoxHit(x,y){
   const sc=cv.width/(cv.getBoundingClientRect().width||cv.width),gap=8*sc;
   return bx.findIndex(b=>x>=b.x-gap&&x<=b.x+b.w+gap&&y>=b.y-gap&&y<=b.y+b.h+gap);
 }
+/* magnet dan garis bantu saat kotak, sudut kotak, atau frame digeser */
+function axisSnap(vals,targets,thr){let b=null;for(const v of vals)for(const t of targets){const d=t-v;if(Math.abs(d)<=thr&&(!b||Math.abs(d)<Math.abs(b.d)))b={d,t}}return b}
 cv.onpointerdown=e=>{
+  window.GUIDES=[];
   const[x,y]=pt(e),ii=ihit(x,y);
   if(ii>=0){isel=ii;const a=items[ii];idrag={dx:x-a.x*cv.width,dy:y-a.y*cv.height};cv.setPointerCapture(e.pointerId);iui();return}
   if(isel>=0){isel=-1;iui()}
@@ -99,7 +102,7 @@ cv.onpointerdown=e=>{
     drag={rh:true,from:sel,x0:x,y0:y,w0:r.w,h0:r.h,bw:r.w-(g.dw||0)*cv.width,bh:r.h-(g.dh||0)*cv.height,rot:r.rot||0};cv.setPointerCapture(e.pointerId);return}
   const bi=srcBoxHit(x,y);
   if(bi>=0){const c=cells[bi+1];sel=bi+1;const g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});const b0={...zoomBoxes()[bi]};drag={x0:x,y0:y,from:bi+1,bx:true,b0,sx:g.sx||0,sy:g.sy||0};cv.setPointerCapture(e.pointerId);ui();return}
-  if(FR){for(let j=0;j<R.length;j++){const r=R[j];if(!r||r.hid||!r.f)continue;const z=S.fz,w=r.w*z,h=r.h*z;const fx=r.x+r.w/2-w/2+(S.frx||0),fy=r.y+r.h/2-h/2+(S.fry||0);if(x>=fx&&x<=fx+w&&y>=fy&&y<=fy+h){drag={fr:true,id:e.pointerId,x0:x,y0:y,frx0:S.frx||0,fry0:S.fry||0};cv.setPointerCapture(e.pointerId);return}}}
+  if(FR){for(let j=0;j<R.length;j++){const r=R[j];if(!r||r.hid||!r.f)continue;const b=frameBox(r);if(x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3]){drag={fr:true,fi:j,id:e.pointerId,x0:x,y0:y,frx0:S.frx||0,fry0:S.fry||0};cv.setPointerCapture(e.pointerId);return}}}
   const i=hit(x,y);if(i<0)return;
   sel=i;
   if(frameHit(i,x,y)||isFreeLayout()){drag={x,y,from:i,mv:true};cv.setPointerCapture(e.pointerId);ui();return}
@@ -108,13 +111,35 @@ cv.onpointerdown=e=>{
 cv.onpointermove=e=>{
   if(idrag){const[x,y]=pt(e),a=items[isel];if(a){a.x=Math.max(0,Math.min(1,(x-idrag.dx)/cv.width));a.y=Math.max(0,Math.min(1,(y-idrag.dy)/cv.height))}return}
   if(!drag)return;const[x,y]=pt(e);
-  if(drag.fr){if(e.pointerId!==drag.id)return;S.frx=drag.frx0+(x-drag.x0);S.fry=drag.fry0+(y-drag.y0);return}
+  if(drag.fr){if(e.pointerId!==drag.id)return;
+    const W=cv.width,H=cv.height,thr=7*W/(cv.getBoundingClientRect().width||W),G=[];const r=R[drag.fi];
+    S.frx=drag.frx0+(x-drag.x0);S.fry=drag.fry0+(y-drag.y0);
+    if(r){const cx=r.x+r.w/2,cy=r.y+r.h/2;
+      const vx=[{t:0,g:cx},{t:W/2-cx,g:W/2}],hy=[{t:0,g:cy},{t:H/2-cy,g:H/2}];
+      let bx=thr+1,by=thr+1,gx=null,gy=null;
+      vx.forEach(o=>{const d=Math.abs(S.frx-o.t);if(d<bx){bx=d;gx=o}});
+      hy.forEach(o=>{const d=Math.abs(S.fry-o.t);if(d<by){by=d;gy=o}});
+      if(bx<=thr){S.frx=gx.t;G.push({v:gx.g})}if(by<=thr){S.fry=gy.t;G.push({h:gy.g})}
+    }
+    window.GUIDES=G;return}
   if(drag.rh){const c=cells[drag.from],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0}),r=R[drag.from];if(!r){drag=null;return}
     const a=drag.rot*Math.PI/180,dx=x-drag.x0,dy=y-drag.y0,lx=dx*Math.cos(a)+dy*Math.sin(a),ly=-dx*Math.sin(a)+dy*Math.cos(a);
     const minS=Math.max(50,Math.min(cv.width,cv.height)*.06);
-    const nw=Math.max(minS,Math.min(cv.width-r.x,drag.w0+lx)),nh=Math.max(minS,Math.min(cv.height-r.y,drag.h0+ly));
+    let nw=Math.max(minS,Math.min(cv.width-r.x,drag.w0+lx)),nh=Math.max(minS,Math.min(cv.height-r.y,drag.h0+ly));
+    if(!drag.rot){const W=cv.width,H=cv.height,thr=7*W/(cv.getBoundingClientRect().width||W),vx=[W/2,W],hy=[H/2,H],G=[];
+      R.forEach((q,j)=>{if(j==drag.from||!q||q.hid)return;vx.push(q.x,q.x+q.w/2,q.x+q.w);hy.push(q.y,q.y+q.h/2,q.y+q.h)});
+      const sx=axisSnap([r.x+nw],vx,thr);if(sx){nw+=sx.d;G.push({v:sx.t})}
+      const sy=axisSnap([r.y+nh],hy,thr);if(sy){nh+=sy.d;G.push({h:sy.t})}
+      window.GUIDES=G}
     g.dw=(nw-drag.bw)/cv.width;g.dh=(nh-drag.bh)/cv.height;return}
-  if(drag.mv){const c=cells[drag.from],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});g.dx=Math.max(-.75,Math.min(.75,(g.dx||0)+(x-drag.x)/cv.width));g.dy=Math.max(-.75,Math.min(.75,(g.dy||0)+(y-drag.y)/cv.height));drag.x=x;drag.y=y;return}
+  if(drag.mv){const W=cv.width,H=cv.height,thr=7*W/(cv.getBoundingClientRect().width||W),c=cells[drag.from],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0}),r=R[drag.from];
+    let dx=Math.max(-.75,Math.min(.75,(g.dx||0)+(x-drag.x)/W)),dy=Math.max(-.75,Math.min(.75,(g.dy||0)+(y-drag.y)/H));
+    if(r){const bx=r.x-(g.dx||0)*W,by=r.y-(g.dy||0)*H,bw=r.w,bh=r.h,vx=[0,W/2,W],hy=[0,H/2,H],G=[];
+      R.forEach((q,j)=>{if(j==drag.from||!q||q.hid)return;vx.push(q.x,q.x+q.w/2,q.x+q.w);hy.push(q.y,q.y+q.h/2,q.y+q.h)});
+      const sx=axisSnap([bx+dx*W,bx+dx*W+bw/2,bx+dx*W+bw],vx,thr);if(sx){dx+=sx.d/W;G.push({v:sx.t})}
+      const sy=axisSnap([by+dy*H,by+dy*H+bh/2,by+dy*H+bh],hy,thr);if(sy){dy+=sy.d/H;G.push({h:sy.t})}
+      window.GUIDES=G}
+    g.dx=dx;g.dy=dy;drag.x=x;drag.y=y;return}
   if(drag.bx){const c=cells[drag.from],g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0}),b=drag.b0;
     const nx=Math.max(0,Math.min(cv.width-b.w,b.x+x-drag.x0)),ny=Math.max(0,Math.min(cv.height-b.h,b.y+y-drag.y0));
     g.sx=drag.sx+(nx-b.x)/cv.width;g.sy=drag.sy+(ny-b.y)/cv.height;return}
@@ -126,12 +151,13 @@ cv.onpointermove=e=>{
   drag.x=x;drag.y=y;
 };
 cv.onpointerup=()=>{
+  window.GUIDES=[];
   idrag=null;
   if(drag&&(drag.mv||drag.bx||drag.rh||drag.fr)){drag=null;ui();return}
   if(drag&&drag.sw&&drag.over>=0){const a=drag.from,b=drag.over;{const ga=cells[a].g,gb=cells[b].g;[cells[a],cells[b]]=[cells[b],cells[a]];cells[a].g=ga;cells[b].g=gb}sel=b;ui()}
   drag=null;
 };
-cv.onpointercancel=()=>{drag=null;idrag=null};
+cv.onpointercancel=()=>{drag=null;idrag=null;window.GUIDES=[]};
 /* bentuk kotak terpilih: persegi, potret, lanskap (luas tetap, titik tengah tetap) */
 function setAspect(ratio){
   const r=R[sel],c=cells[sel];if(!r||r.hid)return;
@@ -232,8 +258,12 @@ $('bgb').onclick=()=>$('bgf').click();
 $('bgf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)BG=await loadImg(f)};
 $('bgx').onclick=()=>BG=null;
 $('frb').onclick=()=>$('frf').click();
-$('frf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)FR=await loadImg(f)};
-$('frx').onclick=()=>FR=null;
+$('frf').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';
+  for(const f of fs){const c=await loadImg(f);if(!c)continue;FR=c;S.frx=0;S.fry=0;S.fz=1;$('fz').value=1;if(window.galAdd)await galAdd(f.name.replace(/\.[^.]+$/,'')||'Bingkai',f)}
+};
+$('frx').onclick=()=>{FR=null;if(window.galMark)galMark()};
+if($('frpas'))$('frpas').onclick=()=>{S.frx=0;S.fry=0;S.fz=1;$('fz').value=1};
 const LASTF=[];
 const dl=(b,n)=>{LASTF.push(new File([b],n,{type:b.type}));if(window.NODL)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 async function shot(name,t){

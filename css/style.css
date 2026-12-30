@@ -24,6 +24,9 @@ label{display:block;color:var(--mu);font-size:12.5px;margin:4px 0}
 .chips button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 4px}
 .chips button canvas{width:100%;height:auto;max-width:none;max-height:none;box-shadow:none;cursor:pointer;border-radius:3px}
 .chips button span{font-size:12px;line-height:1.2;text-align:center}
+#frgal button{position:relative}
+#frgal button span{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#frgal button i{position:absolute;top:2px;right:2px;font-style:normal;background:#000a;color:#fff;border-radius:50%;width:16px;height:16px;line-height:15px;font-size:11px;text-align:center}
 .brand b{flex:1}.brand button{width:36px;margin:0;padding:6px}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:10px;max-width:420px}dialog::backdrop{background:#000a}dialog li{margin:6px 0}
 
