@@ -55,8 +55,9 @@ aside section{display:none}aside section.on{display:block}
 #pv{position:fixed;inset:0;z-index:300;background:#080b09;display:flex;flex-direction:column;height:100vh;height:100dvh}
 #pv[hidden]{display:none}
 #pvtop{display:flex;align-items:center;gap:10px;padding:10px 12px}
-#pvtop b{font:600 16px Jost}#pvinfo{color:var(--mu);font-size:12.5px;flex:1}
-.pvb{display:flex;gap:6px}.pvb button{width:42px;margin:0;padding:8px 0;font-size:16px}
+#pvtop b{font:600 16px Jost}#pvinfo{color:var(--mu);font-size:12.5px;flex:1;line-height:1.35;min-width:0}
+.pvb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.pvb button{width:auto;min-width:42px;margin:0;padding:8px 10px;font-size:15px;white-space:nowrap}
+@media(max-width:640px){#pvtop{flex-wrap:wrap}#pvinfo{order:3;flex:0 0 100%}.pvb{width:100%;justify-content:flex-start}}
 .pvb button.on{border-color:var(--ac);color:var(--ac)}.pvb button[hidden]{display:none}
 #pvmain{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}
 #pvmain>button{width:44px;height:64px;margin:0;font-size:28px;flex:none;padding:0}
