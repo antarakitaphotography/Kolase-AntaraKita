@@ -111,7 +111,8 @@ const GG=()=>{const o={};G.forEach(k=>o[k]=S[k]);return o};
 const fp=()=>{slides[cur]=snap();return JSON.stringify([cur,GG(),slides.map(o=>[K.map(k=>o[k]),o.bgimg?(o.bgimg._id||(o.bgimg._id=++IDC)):0,o.cells.map(c=>[c.zoom,c.ox,c.oy,c.g,c.fl,c.fr,c.rt,c.fx,c.fy,c.imgs.map(i=>(i._id||(i._id=++IDC))+(i._v?'v'+i.a+'-'+i.b:'')+'|'+i.dur+'|'+i.tr)]),(o.items||[]).map(a=>[a.t,a.x,a.y,a.s,a.r,a.o,a.c,a.txt,a.f,a.b,a.i,a.sh,a.ol,a.olc,a.bg,a.al,a.lh,a.lk,a.img&&(a.img._id||(a.img._id=++IDC))])])])};
 function restore(st){busy=true;const c=cp(st);slides=c.slides;Object.assign(S,c.S);G.forEach(k=>{const e=$(k);if(e)e.value=S[k]});load(Math.min(c.cur,slides.length-1));lastFp=fp();busy=false}
 setInterval(()=>{
-  if(busy||drag||idrag)return;const f=fp();if(f===lastFp)return;
+  /* saat pratinjau atau ekspor, S/cells sedang dipakai slide lain: jangan rekam riwayat */
+  if(busy||drag||idrag||window.PREV||exporting)return;const f=fp();if(f===lastFp)return;
   if(!lastFp){lastFp=f;Hs=[cp({cur,S:GG(),slides})];hp=0;return}
   lastFp=f;Hs=Hs.slice(0,hp+1);Hs.push(cp({cur,S:GG(),slides}));if(Hs.length>50)Hs.shift();hp=Hs.length-1;markDirty();
 },400);

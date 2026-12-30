@@ -4,12 +4,14 @@
   const ov=document.createElement('div');ov.id='pv';ov.hidden=true;
   ov.innerHTML='<div id="pvtop"><b>Pratinjau</b><span id="pvinfo"></span><div class="pvb">'+
     '<button id="pvplay" title="Jeda animasi">⏸</button><button id="pvrs" title="Ulang dari awal">↺</button>'+
-    '<button id="pvsnd" title="Suara musik">🔇</button><button id="pvseam" title="Tampilkan batas slide">┆</button><button id="pvx" title="Tutup">✕</button></div></div>'+
+    '<button id="pvsnd" title="Suara musik">🔇</button><button id="pvjoin" title="Gulir menyambung semua slide">⛓ Sambung</button><button id="pvseam" title="Tampilkan batas slide">┆</button><button id="pvx" title="Tutup">✕</button></div></div>'+
     '<div id="pvmain"><button id="pvl" aria-label="Sebelumnya">‹</button><div id="pvwrap"><canvas id="pvc"></canvas><span id="pvcount"></span></div><button id="pvr" aria-label="Berikutnya">›</button></div>'+
     '<div id="pvdots"></div><div id="pvhint">Geser seperti di Instagram untuk memeriksa sambungan antar slide</div>';
   document.body.appendChild(ov);
   const $p=id=>document.getElementById(id),vc=$p('pvc'),vx=vc.getContext('2d');
-  let F=[],DUR=[],SC={},BK=null,off=0,tgt=0,drag=null,PT=0,playing=true,seam=false,raf=0,last=0,PM=null,wheelT=0;
+  let F=[],DUR=[],SC={},BK=null,off=0,tgt=0,drag=null,PT=0,playing=true,seam=false,join=false,raf=0,last=0,PM=null,wheelT=0;
+  const fDur=k=>{const f=F[k];return Math.max(.4,(DUR[f.s]||3)/(f.n||1))};
+  const jump=k=>{tgt=clamp(k,0,F.length-1);if(join){off=tgt;PT=0}};
 
   const btn=document.createElement('button');btn.id='pvbtn';btn.textContent='▶ Pratinjau';btn.title='Pratinjau hasil akhir';
   document.querySelector('.brand').insertBefore(btn,$('undo'));
@@ -42,7 +44,7 @@
     slides.forEach((o,si)=>{useSlide(o);fit();draw(0);DUR[si]=duration()});
     VIDS.forEach(v=>{try{v.currentTime=v.a||0}catch(e){}});
     off=tgt=Math.max(0,F.findIndex(f=>f.s==BK.cur));
-    PT=0;playing=true;$p('pvplay').textContent='⏸';seam=false;$p('pvseam').classList.remove('on');
+    PT=0;playing=true;$p('pvplay').textContent='⏸';seam=false;$p('pvseam').classList.remove('on');join=false;$p('pvjoin').classList.remove('on');
     $p('pvsnd').hidden=!MUS;setSnd(false);
     sizeCanvas();buildDots();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
     $p('pvinfo').textContent=F.length+' bingkai dari '+slides.length+' slide';
@@ -62,12 +64,17 @@
   }
   function buildDots(){
     $p('pvdots').innerHTML=F.map((f,i)=>'<i data-i="'+i+'"></i>').join('');
-    $p('pvdots').onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null)tgt=+i};
+    $p('pvdots').onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null)jump(+i)};
   }
   function tick(now){
     const dt=Math.min(.05,(now-last)/1000);last=now;
     if(playing)PT+=dt;
-    if(!drag){off+=(tgt-off)*(1-Math.exp(-dt*10.5));if(Math.abs(tgt-off)<.0008)off=tgt}
+    if(!drag){
+      if(join){
+        /* gulir menyambung: maju terus melewati batas tiap frame dan slide tanpa berhenti */
+        if(playing&&F.length){off+=dt/fDur(Math.min(F.length-1,Math.floor(off)));if(off>F.length-1)off=0;tgt=off}
+      }else{off+=(tgt-off)*(1-Math.exp(-dt*10.5));if(Math.abs(tgt-off)<.0008)off=tgt}
+    }
     const k0=Math.floor(off),k1=k0+1,vis=[];
     if(k0>=0&&k0<F.length)vis.push(k0);
     if(k1-off>.001&&k1<F.length)vis.push(k1);
@@ -94,22 +101,24 @@
   };
   const up=()=>{
     if(!drag)return;const v=-drag.v,b=drag.base;drag=null;
+    if(join){tgt=clamp(off,0,F.length-1);return}
     tgt=clamp(clamp(Math.round(off+v*.22),b-1,b+1),0,F.length-1);
   };
   vc.onpointerup=up;vc.onpointercancel=up;
-  vc.onwheel=e=>{e.preventDefault();const n=performance.now();if(n-wheelT<260)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<4)return;wheelT=n;tgt=clamp(Math.round(tgt)+(d>0?1:-1),0,F.length-1)};
-  $p('pvl').onclick=()=>{tgt=clamp(Math.round(tgt)-1,0,F.length-1)};
-  $p('pvr').onclick=()=>{tgt=clamp(Math.round(tgt)+1,0,F.length-1)};
+  vc.onwheel=e=>{e.preventDefault();const n=performance.now();if(n-wheelT<260)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<4)return;wheelT=n;jump(Math.round(join?off:tgt)+(d>0?1:-1))};
+  $p('pvl').onclick=()=>jump(Math.round(join?off:tgt)-1);
+  $p('pvr').onclick=()=>jump(Math.round(join?off:tgt)+1);
   $p('pvx').onclick=closePV;
   $p('pvplay').onclick=()=>{playing=!playing;$p('pvplay').textContent=playing?'⏸':'▶'};
-  $p('pvrs').onclick=()=>{PT=0;VIDS.forEach(v=>{try{v.currentTime=v.a||0}catch(e){}});if(PM)setSnd(true)};
+  $p('pvrs').onclick=()=>{PT=0;if(join){off=0;tgt=0}VIDS.forEach(v=>{try{v.currentTime=v.a||0}catch(e){}});if(PM)setSnd(true)};
   $p('pvsnd').onclick=()=>setSnd(!PM);
   $p('pvseam').onclick=()=>{seam=!seam;$p('pvseam').classList.toggle('on',seam)};
+  $p('pvjoin').onclick=()=>{join=!join;$p('pvjoin').classList.toggle('on',join);if(join){seam=true;$p('pvseam').classList.add('on');tgt=off}else{tgt=clamp(Math.round(off),0,F.length-1)}};
   addEventListener('keydown',e=>{
     if(!window.PREV)return;
     if(e.key=='Escape')closePV();
-    else if(e.key=='ArrowRight')tgt=clamp(Math.round(tgt)+1,0,F.length-1);
-    else if(e.key=='ArrowLeft')tgt=clamp(Math.round(tgt)-1,0,F.length-1);
+    else if(e.key=='ArrowRight')jump(Math.round(join?off:tgt)+1);
+    else if(e.key=='ArrowLeft')jump(Math.round(join?off:tgt)-1);
     else if(e.key==' '){e.preventDefault();$p('pvplay').click()}
   });
   addEventListener('resize',()=>{if(window.PREV)sizeCanvas()});
