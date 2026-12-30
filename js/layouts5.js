@@ -217,4 +217,203 @@
     }
     return{c:out,t:[]};
   },{bg:'#f5f1ea',txt:'#263440',shape:'rect',bstyle:'solid',fc:'#ffffff',fw:.016});
+
+  /* 7. template 1 dan 2 foto */
+  const LN=w=>Math.max(2,w*.0018);
+
+  B('n1_sampul','1 Sampul Nama',(w,h)=>({
+    d:[[w*.34,h*.775,w*.32,0,'#b08a45','ln',LN(w)]],
+    c:[{x:w*.08,y:h*.07,w:w*.84,h:h*.665}],t:[]
+  }),{bg:'#f2eadc',txt:'#1f3a2e',ac:'#b08a45',shape:'rect',bstyle:'solid',fc:'#fbf8f1',fw:.016,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script',grain:.1},[
+    TX('Sinta & Mukhlas',.5,.83,.085,{f:'Cormorant Garamond',c:'#1f3a2e'}),
+    TX('20 NOVEMBER 2026',.5,.89,.022,{f:'Jost',c:'#8a6f3a'}),
+    TX('ANTARA KITA PHOTOGRAPHY',.5,.94,.016,{f:'Jost',c:'#8a6f3a'})]);
+
+  B('n1_arch','1 Bingkai Lengkung',(w,h)=>({
+    c:[{x:w*.24,y:h*.10,w:w*.52,h:h*.58,f:1,sp:'arch'}],t:[]
+  }),{bg:'#f2eadc',txt:'#1f3a2e',ac:'#b08a45',shape:'arch',bstyle:'solid',fc:'#fbf6ec',fw:.03,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('Terima kasih',.5,.77,.085,{f:'Dancing Script',c:'#1f3a2e'}),
+    TX('untuk setiap doa dan restu',.5,.84,.028,{f:'Jost',c:'#6b5b45'}),
+    TX('Sinta & Mukhlas',.5,.905,.04,{f:'Cormorant Garamond',c:'#8a6f3a'})]);
+
+  B('n1_polaroid','1 Polaroid Miring',(w,h)=>({
+    c:[{x:w*.25,y:h*.14,w:w*.5,h:h*.58,f:1,rot:-4}],t:[]
+  }),{bg:'#e8dcc9',txt:'#2b2420',ac:'#8a6f3a',shape:'rect',bstyle:'solid',fc:'#fbfbf8',fw:.05,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    ST('tape',.36,.15,.24,{r:-10,c:'#d8cfb8'}),
+    ST('tape',.69,.68,.24,{r:6,c:'#d8cfb8'}),
+    TX('our story',.52,.84,.075,{f:'Dancing Script',c:'#2b2420',r:-4}),
+    TX('Sinta & Mukhlas · 20.11.2026',.5,.915,.022,{f:'Jost',c:'#6b5b45'})]);
+
+  B('n1_bulat','1 Foto Bulat',(w,h)=>({
+    c:[{x:w*.30,y:h*.10,w:w*.40,h:w*.40,f:1,sp:'circle'}],t:[]
+  }),{bg:'#f4efe6',txt:'#2b2420',ac:'#b08a45',shape:'circle',bstyle:'solid',fc:'#ffffff',fw:.035,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('“',.5,.585,.13,{f:'Cormorant Garamond',c:'#b08a45'}),
+    TX('Dengan penuh syukur kami|mengundang Anda di hari bahagia kami.',.5,.695,.036,{i:1,c:'#2b2420',f:'Cormorant Garamond',lh:1.4}),
+    TX('Sinta & Mukhlas',.5,.825,.06,{f:'Dancing Script',c:'#1f3a2e'}),
+    TX('20 NOVEMBER 2026',.5,.895,.022,{f:'Jost',c:'#8a6f3a'})]);
+
+  B('n1_majalah','1 Halaman Majalah',(w,h)=>({
+    d:[[w*.645,h*.17,0,h*.66,'#b08a45','ln',LN(w)]],
+    c:[{x:0,y:0,w:w*.60,h:h}],t:[]
+  }),{bg:'#f2eadc',txt:'#1f3a2e',ac:'#b08a45',shape:'rect',bstyle:'solid',fc:'#ffffff',fw:.014,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('THE|WEDDING|ISSUE',.815,.30,.05,{f:'Cormorant Garamond',c:'#1f3a2e',lh:1.2}),
+    TX('Sinta & Mukhlas',.825,.545,.042,{f:'Dancing Script',c:'#8a6f3a'}),
+    TX('20.11.2026',.825,.635,.022,{f:'Jost',c:'#6b5b45'}),
+    TX('01',.825,.84,.075,{f:'Cormorant Garamond',c:'#b08a45'})]);
+
+  B('n2_arch','2 Lengkung Kembar',(w,h)=>({
+    d:[[w*.5,h*.26,0,h*.40,'#b08a45','ln',LN(w)]],
+    c:[
+      {x:w*.07,y:h*.21,w:w*.39,h:h*.50,f:1,sp:'arch'},
+      {x:w*.54,y:h*.21,w:w*.39,h:h*.50,f:1,sp:'arch'}
+    ],t:[]
+  }),{bg:'#f2eadc',txt:'#1f3a2e',ac:'#b08a45',shape:'arch',bstyle:'solid',fc:'#fbf6ec',fw:.03,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('Two hearts,|one story',.5,.085,.052,{f:'Dancing Script',c:'#1f3a2e',lh:1.15}),
+    TX('Sinta & Mukhlas',.5,.795,.06,{f:'Cormorant Garamond',c:'#1f3a2e'}),
+    TX('20 NOVEMBER 2026',.5,.865,.022,{f:'Jost',c:'#8a6f3a'})]);
+
+  B('n2_besar','2 Besar + Kecil',(w,h)=>({
+    c:[
+      {x:w*.06,y:h*.10,w:w*.60,h:h*.66,f:1},
+      {x:w*.58,y:h*.55,w:w*.36,h:h*.28,f:1}
+    ],t:[]
+  }),{bg:'#f4efe4',txt:'#263440',ac:'#b08a45',shape:'rect',bstyle:'solid',fc:'#ffffff',fw:.018,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('kisah kita',.5,.905,.07,{f:'Dancing Script',c:'#263440'})]);
+
+  B('n2_momen','2 Dua Momen',(w,h)=>({
+    c:[
+      {x:w*.06,y:h*.13,w:w*.42,h:h*.54,f:1},
+      {x:w*.52,y:h*.13,w:w*.42,h:h*.54,f:1}
+    ],t:[]
+  }),{bg:'#1c2b24',txt:'#f3ede0',ac:'#e6c36a',shape:'rect',bstyle:'solid',fc:'#ffffff',fw:.014,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('RANGKAIAN ACARA',.5,.06,.026,{f:'Jost',c:'#e6c36a'}),
+    TX('Akad',.27,.74,.06,{f:'Cormorant Garamond',c:'#f3ede0'}),
+    TX('Resepsi',.73,.74,.06,{f:'Cormorant Garamond',c:'#f3ede0'}),
+    TX('08.00 WIB',.27,.80,.022,{f:'Jost',c:'#d9c9a0'}),
+    TX('11.00 WIB',.73,.80,.022,{f:'Jost',c:'#d9c9a0'}),
+    TX('Sinta & Mukhlas',.5,.89,.045,{f:'Dancing Script',c:'#e6c36a'})]);
+
+  B('n2_polaroid','2 Tumpuk Polaroid',(w,h)=>({
+    c:[
+      {x:w*.10,y:h*.10,w:w*.46,h:h*.46,f:1,rot:-5},
+      {x:w*.45,y:h*.33,w:w*.46,h:h*.46,f:1,rot:5}
+    ],t:[]
+  }),{bg:'#e8dfcf',txt:'#2b2420',ac:'#8a6f3a',shape:'rect',bstyle:'solid',fc:'#fbfbf8',fw:.045,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    ST('tape',.33,.105,.22,{r:-10,c:'#d8cfb8'}),
+    ST('tape',.68,.325,.22,{r:8,c:'#d8cfb8'}),
+    TX('our story',.5,.885,.065,{f:'Dancing Script',c:'#2b2420'}),
+    TX('Sinta & Mukhlas',.5,.945,.026,{f:'Jost',c:'#6b5b45'})]);
+
+  B('n2_sim','2 Simetris Klasik',(w,h)=>({
+    d:[[w*.24,h*.185,w*.52,0,'#c9b27c','ln',LN(w)],[w*.24,h*.735,w*.52,0,'#c9b27c','ln',LN(w)]],
+    c:[
+      {x:w*.08,y:h*.24,w:w*.38,h:h*.46,f:1},
+      {x:w*.54,y:h*.24,w:w*.38,h:h*.46,f:1}
+    ],t:[]
+  }),{bg:'#15201a',txt:'#f3ede0',ac:'#c9b27c',shape:'rect',bstyle:'gold',fc:'#c9b27c',fw:.028,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script',grain:.15},[
+    TX('SINTA & MUKHLAS',.5,.105,.05,{f:'Cormorant Garamond',c:'#f3ede0'}),
+    TX('20 NOVEMBER 2026',.5,.155,.022,{f:'Jost',c:'#c9b27c'}),
+    TX('Dengan penuh syukur',.5,.785,.038,{f:'Cormorant Garamond',c:'#f3ede0'}),
+    TX('kami mengundang Anda di hari bahagia kami',.5,.84,.024,{f:'Jost',c:'#d9c9a0'}),
+    TX('@antarakitaphotography',.5,.925,.018,{f:'Jost',c:'#c9b27c'})]);
+
+  /* 8. gelombang kedua template 1 dan 2 foto */
+  B('m1_undangan','1 Undangan Formal',(w,h)=>({
+    d:[[w*.06,h*.05,w*.88,h*.90,'#b08a45','bx',Math.max(2,w*.002)],[w*.085,h*.075,w*.83,h*.85,'#b08a45','bx',Math.max(1,w*.001)],
+       [w*.5,h*.565,0,h*.06,'#b08a45','ln',LN(w)]],
+    c:[{x:w*.22,y:h*.13,w:w*.56,h:h*.42,f:1,sp:'oval'}],t:[]
+  }),{bg:'#f7f2e8',txt:'#2b2420',ac:'#b08a45',shape:'oval',bstyle:'solid',fc:'#ffffff',fw:.028,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('UNDANGAN PERNIKAHAN',.5,.635,.024,{f:'Jost',c:'#8a6f3a'}),
+    TX('Sinta & Mukhlas',.5,.71,.085,{f:'Cormorant Garamond',c:'#2b2420'}),
+    TX('Sabtu, 20 November 2026',.5,.785,.03,{f:'Cormorant Garamond',i:1,c:'#2b2420'}),
+    TX('Jakarta',.5,.845,.022,{f:'Jost',c:'#8a6f3a'})]);
+
+  B('m1_gelap','1 Sinematik Gelap',(w,h)=>({
+    d:[[0,0,w,h*.24,'rgba(0,0,0,.55)','grt'],[0,h*.58,w,h*.42,'rgba(0,0,0,.78)','gr']],
+    c:[{x:0,y:0,w,h}],t:[]
+  }),{bg:'#0b0b0b',txt:'#ffffff',ac:'#c9b27c',shape:'rect',bstyle:'solid',fc:'#ffffff',fw:.012,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('THE WEDDING OF',.5,.075,.024,{f:'Jost',c:'#e6c36a'}),
+    TX('Sinta & Mukhlas',.5,.76,.09,{f:'Cormorant Garamond',c:'#ffffff',sh:.5}),
+    TX('20 NOVEMBER 2026',.5,.835,.024,{f:'Jost',c:'#e6c36a',sh:.5}),
+    TX('Antara Kita Photography',.5,.925,.026,{f:'Dancing Script',c:'#ffffff'})]);
+
+  B('m1_kutipan','1 Kutipan Besar',(w,h)=>({
+    d:[[w*.34,h*.475,w*.32,0,'#b08a45','ln',LN(w)]],
+    c:[{x:w*.28,y:h*.08,w:w*.44,h:h*.34,f:1,sp:'circle'}],t:[]
+  }),{bg:'#f4efe6',txt:'#2b2420',ac:'#b08a45',shape:'circle',bstyle:'solid',fc:'#ffffff',fw:.032,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('“',.5,.565,.14,{f:'Cormorant Garamond',c:'#b08a45'}),
+    TX('Cinta bukan tentang menemukan|seseorang yang sempurna, tetapi belajar|melihat yang tidak sempurna dengan sempurna.',.5,.70,.034,{f:'Cormorant Garamond',i:1,c:'#2b2420',lh:1.45}),
+    TX('— Sinta & Mukhlas',.5,.885,.028,{f:'Jost',c:'#8a6f3a'})]);
+
+  B('m1_emas','1 Oval Emas',(w,h)=>({
+    d:[[0,h*.70,w,h*.30,'rgba(0,0,0,.45)','gr']],
+    c:[{x:w*.2,y:h*.09,w:w*.6,h:h*.62,f:1,sp:'oval'}],t:[]
+  }),{bg:'#15201a',txt:'#f3ede0',ac:'#c9b27c',shape:'oval',bstyle:'gold',fc:'#c9b27c',fw:.032,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script',grain:.15},[
+    TX('Sinta & Mukhlas',.5,.79,.075,{f:'Cormorant Garamond',c:'#f3ede0'}),
+    TX('20 · 11 · 2026',.5,.86,.03,{f:'Jost',c:'#c9b27c'}),
+    TX('ANTARA KITA PHOTOGRAPHY',.5,.93,.018,{f:'Jost',c:'#c9b27c'})]);
+
+  B('m1_strip','1 Photo Strip',(w,h)=>({
+    d:(()=>{const d=[[w*.14,0,w*.72,h,'#161616']];for(let k=0;k<20;k++){const y=h*(.016+k*.049);d.push([w*.165,y,w*.04,h*.028,'rgba(240,235,220,.9)']);d.push([w*.795,y,w*.04,h*.028,'rgba(240,235,220,.9)'])}return d})(),
+    c:[{x:w*.25,y:h*.06,w:w*.5,h:h*.72}],t:[]
+  }),{bg:'#0a0a0a',txt:'#f3ede0',ac:'#c9b27c',shape:'rect',bstyle:'line',fc:'#c9b27c',fw:.02,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('OUR STORY',.5,.84,.035,{f:'Jost',c:'#f3ede0'}),
+    TX('Sinta & Mukhlas',.5,.905,.055,{f:'Dancing Script',c:'#c9b27c'})]);
+
+  B('m2_oval','2 Oval Kembar',(w,h)=>({
+    d:[[w*.5,h*.30,0,h*.36,'#b08a45','ln',LN(w)]],
+    c:[
+      {x:w*.08,y:h*.17,w:w*.37,h:h*.54,f:1,sp:'oval'},
+      {x:w*.55,y:h*.17,w:w*.37,h:h*.54,f:1,sp:'oval'}
+    ],t:[]
+  }),{bg:'#f2eadc',txt:'#1f3a2e',ac:'#b08a45',shape:'oval',bstyle:'solid',fc:'#fbf6ec',fw:.028,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('Sinta & Mukhlas',.5,.085,.07,{f:'Dancing Script',c:'#1f3a2e'}),
+    TX('DUA HATI, SATU CERITA',.5,.145,.02,{f:'Jost',c:'#8a6f3a'}),
+    TX('20 NOVEMBER 2026',.5,.805,.028,{f:'Jost',c:'#8a6f3a'}),
+    TX('Terima kasih telah menjadi bagian|dari kisah kami',.5,.885,.03,{f:'Cormorant Garamond',i:1,c:'#1f3a2e',lh:1.35})]);
+
+  B('m2_putih','2 Putih Minimalis',(w,h)=>({
+    c:[
+      {x:w*.06,y:h*.10,w:w*.42,h:h*.58},
+      {x:w*.52,y:h*.10,w:w*.42,h:h*.58}
+    ],t:[]
+  }),{bg:'#ffffff',txt:'#1c1c1c',ac:'#8a6f3a',shape:'rect',bstyle:'solid',fc:'#f4f4f4',fw:.014,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('Sinta & Mukhlas',.5,.80,.065,{f:'Cormorant Garamond',c:'#1c1c1c'}),
+    TX('20 NOVEMBER 2026',.5,.86,.022,{f:'Jost',c:'#8a6f3a'}),
+    TX('antarakitaphotography',.5,.935,.02,{f:'Jost',c:'#a0988a'})]);
+
+  B('m2_hati','2 Hati',(w,h)=>({
+    c:[
+      {x:w*.08,y:h*.16,w:w*.38,h:h*.42,f:1,sp:'heart'},
+      {x:w*.54,y:h*.16,w:w*.38,h:h*.42,f:1,sp:'heart'}
+    ],t:[]
+  }),{bg:'#fbeee9',txt:'#5a2a2a',ac:'#c98a8a',shape:'heart',bstyle:'solid',fc:'#ffffff',fw:.03,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    ST('heart',.5,.445,.07,{c:'#e9a7b3'}),
+    TX('Sinta & Mukhlas',.5,.66,.08,{f:'Dancing Script',c:'#5a2a2a'}),
+    TX('20 NOVEMBER 2026',.5,.735,.026,{f:'Jost',c:'#b06f6f'}),
+    TX('With love, always',.5,.84,.036,{f:'Cormorant Garamond',i:1,c:'#5a2a2a'})]);
+
+  B('m2_diagonal','2 Diagonal',(w,h)=>({
+    d:[[w*.52,h*.06,w*.06,h*.92,'#b08a45','ln',LN(w)]],
+    c:[
+      {x:w*.06,y:h*.08,w:w*.46,h:h*.44,f:1},
+      {x:w*.48,y:h*.48,w:w*.46,h:h*.44,f:1}
+    ],t:[]
+  }),{bg:'#f4efe4',txt:'#263440',ac:'#b08a45',shape:'rect',bstyle:'solid',fc:'#ffffff',fw:.018,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    TX('20',.79,.14,.11,{f:'Cormorant Garamond',c:'#b08a45'}),
+    TX('11',.79,.25,.11,{f:'Cormorant Garamond',c:'#b08a45'}),
+    TX('2026',.79,.345,.03,{f:'Jost',c:'#8a6f3a'}),
+    TX('Sinta|&|Mukhlas',.2,.70,.062,{f:'Dancing Script',c:'#263440',lh:1.15})]);
+
+  B('m2_split','2 Setengah Layar',(w,h)=>({
+    c:[
+      {x:0,y:0,w,h:h*.5},
+      {x:0,y:h*.5,w,h:h*.5}
+    ],t:[]
+  }),{bg:'#0a0a0a',txt:'#ffffff',ac:'#c9b27c',shape:'rect',bstyle:'solid',fc:'#ffffff',fw:.012,font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script'},[
+    ST('paper',.5,.5,.68,{c:'#15201a'}),
+    TX('Sinta & Mukhlas',.5,.445,.06,{f:'Cormorant Garamond',c:'#f3ede0'}),
+    TX('20 NOVEMBER 2026',.5,.565,.026,{f:'Jost',c:'#c9b27c'}),
+    TX('TWO MOMENTS · ONE STORY',.5,.115,.021,{f:'Jost',c:'#ffffff',sh:.5}),
+    TX('ANTARA KITA PHOTOGRAPHY',.5,.89,.019,{f:'Jost',c:'#ffffff',sh:.5})]);
 })();

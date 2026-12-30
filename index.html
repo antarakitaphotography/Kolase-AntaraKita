@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Bodoni+Moda:wght@400;500;600&family=EB+Garamond:wght@400;500&family=Poppins:wght@500;600&family=Dancing+Script:wght@500&family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&family=Playfair+Display:wght@500&family=Montserrat:wght@500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Lora&family=Libre+Caslon+Text&family=Cormorant&family=Marcellus&family=Prata&family=DM+Serif+Display&family=Playfair+Display+SC&family=Great+Vibes&family=Allura&family=Pinyon+Script&family=Parisienne&family=Sacramento&family=Alex+Brush&family=Mrs+Saint+Delafield&family=Italianno&family=Satisfy&family=Raleway:wght@400;500&family=Lato:wght@400;700&family=Josefin+Sans:wght@400;500&family=Alfa+Slab+One&family=Special+Elite&family=Courier+Prime:wght@400;700&family=Space+Mono:wght@400;700&family=Caveat&family=Homemade+Apple&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Instrument+Serif:ital@0;1&family=Italiana&family=Cinzel+Decorative:wght@400;700&family=Yeseva+One&family=Gilda+Display&family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Bebas+Neue&family=Anton&family=Oswald:wght@400;600&family=Archivo+Black&family=Abril+Fatface&family=Unbounded:wght@400;600&family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600&family=Sora:wght@400;600&family=Manrope:wght@400;600&family=Luxurious+Script&family=Ephesis&family=WindSong:wght@400;500&family=MonteCarlo&family=Imperial+Script&family=Moon+Dance&family=Style+Script&family=Meow+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -55,8 +56,9 @@
 <label>Ukuran frame PNG<input id="fz" type="range" min=".5" max="2.5" step=".01"></label>
 <input id="frf" type="file" accept="image/png,image/webp" multiple hidden>
 <p class="h">Pilih bingkai siap pakai di atas, atau unggah beberapa PNG transparan (bagian tengahnya bolong) sekaligus. File yang diunggah masuk ke daftar di atas dan tersimpan di perangkat ini, jadi lain kali tinggal pilih tanpa unggah ulang. Frame otomatis menyesuaikan ukuran dan bentuknya dengan kotak foto, tidak gepeng. Atur slider untuk memperbesar atau memperkecil, seret frame di kanvas untuk menggeser. Garis bantu muncul saat frame atau kotak pas di tengah. Saat PNG aktif, gaya tepi bawaan tidak dipakai.</p>
+<label><input id="fcell" type="checkbox" style="width:auto;margin-right:6px">Bingkai di kotak ini (foto terpilih)</label>
 <label><input id="fall" type="checkbox" style="width:auto;margin-right:6px">Bingkai di semua kotak</label>
-<p class="h">Tanpa dicentang, bingkai hanya muncul di template Bingkai dan Trio.</p>
+<p class="h">Saat memilih bingkai, hanya kotak yang sedang dipilih yang diberi bingkai. Centang "Bingkai di kotak ini" untuk tiap kotak yang ingin diberi bingkai, baik di slide yang sama maupun di slide lain. Tanpa itu, bingkai mengikuti bawaan template (Bingkai dan Trio).</p>
 
 <h3>Teks</h3>
 <input id="title" placeholder="Judul (pakai | untuk baris baru)">
@@ -184,20 +186,20 @@
 <p class="h" id="pmsg">Tersimpan otomatis beberapa detik setelah Anda mengubah sesuatu. Datanya hanya ada di perangkat ini.</p>
 </aside>
 
-<script src="js/core.js?v=25" defer></script>
+<script src="js/core.js?v=26" defer></script>
 <script src="js/layouts2.js?v=20" defer></script>
 <script src="js/layouts3.js" defer></script>
 <script src="js/layouts4.js" defer></script>
-<script src="js/layouts5.js?v=27" defer></script>
+<script src="js/layouts5.js?v=30" defer></script>
 <script src="js/smart.js?v=25" defer></script>
-<script src="js/ui.js?v=25" defer></script>
+<script src="js/ui.js?v=27" defer></script>
 <script src="js/drop.js?v=20" defer></script>
 <script src="js/carousel.js?v=26" defer></script>
 <script src="js/audio.js" defer></script>
-<script src="js/storage.js?v=24" defer></script>
+<script src="js/storage.js?v=25" defer></script>
 <script src="js/extras.js?v=25" defer></script>
 <script src="js/frames-data.js?v=1" defer></script>
-<script src="js/frames.js?v=2" defer></script>
+<script src="js/frames.js?v=3" defer></script>
 <script src="js/filter.js" defer></script>
 <script src="js/bulk.js" defer></script>
 <script src="js/mobile.js" defer></script>

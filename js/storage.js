@@ -39,7 +39,7 @@ async function buildProj(){
     bg:BG?await blobOf(BG):null,fr:FR?await blobOf(FR,'image/png'):null,wm:WM?await blobOf(WM,'image/png'):null};
   G.forEach(k=>P.S[k]=S[k]);
   for(const o of slides){const q={cells:[]};K.forEach(k=>q[k]=o[k]);q.bgimg=o.bgimg?await blobOf(o.bgimg):null;
-    for(const c of o.cells)q.cells.push({zoom:c.zoom,ox:c.ox,oy:c.oy,g:c.g,fl:c.fl,rt:c.rt,fx:c.fx,fy:c.fy,imgs:await Promise.all(c.imgs.map(i=>blobOf(i)))});
+    for(const c of o.cells)q.cells.push({zoom:c.zoom,ox:c.ox,oy:c.oy,g:c.g,fl:c.fl,fr:c.fr,rt:c.rt,fx:c.fx,fy:c.fy,imgs:await Promise.all(c.imgs.map(i=>blobOf(i)))});
     q.items=await Promise.all((o.items||[]).map(async a=>a.img?{...a,img:await blobOf(a.img,'image/png')}:{...a}));
     P.slides.push(q)}
   return P;
@@ -54,7 +54,7 @@ async function openProj(P){
   BG=P.bg?await toCanvas(P.bg):null;FR=P.fr?await toCanvas(P.fr):null;WM=P.wm?await toCanvas(P.wm):null;
   slides=[];const legBG=P.bg?await toCanvas(P.bg).catch(()=>null):null;
   for(const q of P.slides){const o={cells:newCells()};K.forEach(k=>o[k]=q[k]);o.bgimg=q.bgimg?await toCanvas(q.bgimg):(q.bgimg===undefined?legBG:null);
-    for(let i=0;i<q.cells.length&&i<9;i++){const c=q.cells[i];Object.assign(o.cells[i],{zoom:c.zoom,ox:c.ox,oy:c.oy,g:c.g,fl:c.fl,rt:c.rt,fx:c.fx,fy:c.fy,imgs:(await Promise.all(c.imgs.map(x=>x&&x.v?loadVideo(x.blob,x).then(vo=>{if(vo){vo.dur=x.dur;vo.tr=x.tr}return vo}):x&&x.w?toCanvas(x.blob).then(cn=>{cn.dur=x.dur;cn.tr=x.tr;return cn}):toCanvas(x)))).filter(Boolean)})}
+    for(let i=0;i<q.cells.length&&i<9;i++){const c=q.cells[i];Object.assign(o.cells[i],{zoom:c.zoom,ox:c.ox,oy:c.oy,g:c.g,fl:c.fl,fr:c.fr,rt:c.rt,fx:c.fx,fy:c.fy,imgs:(await Promise.all(c.imgs.map(x=>x&&x.v?loadVideo(x.blob,x).then(vo=>{if(vo){vo.dur=x.dur;vo.tr=x.tr}return vo}):x&&x.w?toCanvas(x.blob).then(cn=>{cn.dur=x.dur;cn.tr=x.tr;return cn}):toCanvas(x)))).filter(Boolean)})}
     o.items=await Promise.all((q.items||[]).map(async a=>a.img?{...a,img:await toCanvas(a.img)}:{...a}));
     slides.push(o)}
   load(Math.min(P.cur,slides.length-1));lastFp=fp();busy=false;
@@ -108,7 +108,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 let IDC=0,Hs=[],hp=-1,lastFp='',busy=false;
 const cp=st=>({cur:st.cur,S:{...st.S},slides:st.slides.map(o=>({...o,items:(o.items||[]).map(a=>({...a})),cells:o.cells.map(c=>({...c,g:c.g&&{...c.g},fl:c.fl&&{...c.fl},imgs:[...c.imgs]}))}))});
 const GG=()=>{const o={};G.forEach(k=>o[k]=S[k]);return o};
-const fp=()=>{slides[cur]=snap();return JSON.stringify([cur,GG(),slides.map(o=>[K.map(k=>o[k]),o.bgimg?(o.bgimg._id||(o.bgimg._id=++IDC)):0,o.cells.map(c=>[c.zoom,c.ox,c.oy,c.g,c.fl,c.rt,c.fx,c.fy,c.imgs.map(i=>(i._id||(i._id=++IDC))+(i._v?'v'+i.a+'-'+i.b:'')+'|'+i.dur+'|'+i.tr)]),(o.items||[]).map(a=>[a.t,a.x,a.y,a.s,a.r,a.o,a.c,a.txt,a.f,a.b,a.i,a.sh,a.ol,a.olc,a.bg,a.al,a.lh,a.lk,a.img&&(a.img._id||(a.img._id=++IDC))])])])};
+const fp=()=>{slides[cur]=snap();return JSON.stringify([cur,GG(),slides.map(o=>[K.map(k=>o[k]),o.bgimg?(o.bgimg._id||(o.bgimg._id=++IDC)):0,o.cells.map(c=>[c.zoom,c.ox,c.oy,c.g,c.fl,c.fr,c.rt,c.fx,c.fy,c.imgs.map(i=>(i._id||(i._id=++IDC))+(i._v?'v'+i.a+'-'+i.b:'')+'|'+i.dur+'|'+i.tr)]),(o.items||[]).map(a=>[a.t,a.x,a.y,a.s,a.r,a.o,a.c,a.txt,a.f,a.b,a.i,a.sh,a.ol,a.olc,a.bg,a.al,a.lh,a.lk,a.img&&(a.img._id||(a.img._id=++IDC))])])])};
 function restore(st){busy=true;const c=cp(st);slides=c.slides;Object.assign(S,c.S);G.forEach(k=>{const e=$(k);if(e)e.value=S[k]});load(Math.min(c.cur,slides.length-1));lastFp=fp();busy=false}
 setInterval(()=>{
   if(busy||drag||idrag)return;const f=fp();if(f===lastFp)return;

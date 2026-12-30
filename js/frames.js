@@ -57,7 +57,12 @@
   }
   function mark(){const g=$('frgal');if(!g)return;[...g.children].forEach(b=>b.classList.toggle('on',b.dataset.k==SELKEY))}
   window.galMark=mark;
-  function pick(c,shape,key){FR=c;S.frx=0;S.fry=0;S.fz=1;if($('fz'))$('fz').value=1;if(shape){S.shape=shape;if($('shape'))$('shape').value=shape}SELKEY=key;mark()}
+  function pick(c,shape,key){
+    FR=c;S.frx=0;S.fry=0;S.fz=1;if($('fz'))$('fz').value=1;if(shape){S.shape=shape;if($('shape'))$('shape').value=shape}
+    /* pilihan pertama: bingkai hanya untuk kotak yang sedang dipilih, kotak lain tidak ikut berbingkai */
+    const cs=cells||[];if(!S.fall&&!cs.some(x=>x&&x.fr!=null))cs.forEach((x,i)=>{if(x)x.fr=(i===sel?1:0)});
+    SELKEY=key;mark();if(typeof ui=='function')ui()
+  }
   function refresh(){
     const g=$('frgal');if(!g)return;g.innerHTML='';for(const k in cache)delete cache[k];
     ASSETS.forEach((a,i)=>{
