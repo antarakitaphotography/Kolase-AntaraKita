@@ -325,9 +325,13 @@ const okRec=()=>window.MediaRecorder?true:($('st').textContent='Browser ini belu
 const nn=i=>String(i+1).padStart(2,'0');
 $('vid').onclick=async()=>{if(!okRec())return;LASTF.length=0;$('st').textContent='Merekam '+duration().toFixed(1)+' detik. Jangan tutup tab ini.';await recSlide('kolase');$('st').textContent=window.CANCELREC?'Perekaman dibatalkan.':'Video selesai diunduh.'};
 $('vidall').onclick=async()=>{
-  if(!okRec())return;LASTF.length=0;slides[cur]=snap();const keep=cur;
-  for(let i=0;i<slides.length;i++){if(window.CANCELREC)break;load(i);$('st').textContent='Merekam slide '+(i+1)+' dari '+slides.length+'. Jangan tutup tab ini.';await wait(300);await recSlide('kolase-'+nn(i));await wait(500)}
-  load(keep);$('st').textContent=window.CANCELREC?'Perekaman dibatalkan.':'Semua video selesai diunduh.';
+  if(!okRec())return;LASTF.length=0;slides[cur]=snap();const keep=cur;window.NODL=true;
+  try{for(let i=0;i<slides.length;i++){if(window.CANCELREC)break;load(i);$('st').textContent='Merekam slide '+(i+1)+' dari '+slides.length+'. Jangan tutup tab ini.';await wait(300);await recSlide('kolase-'+nn(i));await wait(500)}}
+  finally{window.NODL=false;load(keep)}
+  if(window.CANCELREC){$('st').textContent='Perekaman dibatalkan.';return}
+  const files=LASTF.slice();
+  if(!files.length){$('st').textContent='Tidak ada video yang bisa disimpan.';return}
+  await dlAll(files,'kolase-video.zip','video');
 };
 $('pngall').onclick=async()=>{
   LASTF.length=0;slides[cur]=snap();const keep=cur;exporting=true;

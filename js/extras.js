@@ -83,17 +83,52 @@ record=function(name,k){
 };
 $('pcancel').onclick=()=>{window.CANCELREC=true;RECS.slice().forEach(r=>{if(r.state!='inactive')r.stop()});$('st').textContent='Perekaman dibatalkan.'};
 
-/* ---------- 3. simpan semua slide jadi gambar (tanpa ZIP) ---------- */
+/* ---------- 12. beberapa file jadi satu ZIP (tanpa kompresi) agar cukup sekali unduh ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){
+    const name=enc.encode(f.name),data=new Uint8Array(await f.arrayBuffer()),crc=crc32(data),n=data.length;
+    const lh=new Uint8Array(30+name.length),lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0,true);
+    lv.setUint32(14,crc,true);lv.setUint32(18,n,true);lv.setUint32(22,n,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);
+    lh.set(name,30);
+    const ch=new Uint8Array(46+name.length),cv2=new DataView(ch.buffer);
+    cv2.setUint32(0,0x02014b50,true);cv2.setUint16(4,20,true);cv2.setUint16(6,20,true);cv2.setUint16(8,0x0800,true);cv2.setUint16(10,0,true);cv2.setUint16(12,0,true);cv2.setUint16(14,0,true);
+    cv2.setUint32(16,crc,true);cv2.setUint32(20,n,true);cv2.setUint32(24,n,true);cv2.setUint16(28,name.length,true);cv2.setUint16(30,0,true);cv2.setUint16(32,0,true);cv2.setUint16(34,0,true);cv2.setUint16(36,0,true);cv2.setUint32(38,0,true);cv2.setUint32(42,off,true);
+    ch.set(name,46);
+    parts.push(lh,data);cd.push(ch);off+=lh.length+data.length;
+  }
+  const cdSize=cd.reduce((a,b)=>a+b.length,0),eo=new Uint8Array(22),ev=new DataView(eo.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);
+  return new Blob([...parts,...cd,eo],{type:'application/zip'});
+}
+/* unduh semua file sekaligus sebagai satu ZIP; bila gagal, unduh satu per satu */
+async function dlAll(files,zipName,label){
+  try{
+    $('st').textContent='Menyiapkan '+files.length+' '+label+'…';
+    const z=await makeZip(files);LASTF.length=0;dl(z,zipName);
+    $('st').textContent=files.length+' '+label+' tersimpan dalam satu file '+zipName+'.';
+  }catch(e){
+    $('st').textContent='File ZIP gagal dibuat. '+label[0].toUpperCase()+label.slice(1)+' diunduh satu per satu.';
+    for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);await wait(450)}
+  }
+}
+
+window.dlAll=dlAll;
+
+/* ---------- 3. simpan semua slide jadi gambar, satu file ZIP ---------- */
 async function saveAllImages(){
   if(!preflight())return;
   window.NODL=true;LASTF.length=0;slides[cur]=snap();const keep=cur;
   try{for(let i=0;i<slides.length;i++){$('st').textContent='Membuat gambar slide '+(i+1)+' dari '+slides.length+'…';load(i);await shot('kolase-'+nn(i),0);await wait(150)}}
   finally{window.NODL=false;load(keep)}
   const files=LASTF.slice();
-  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);await wait(450)}
-  $('st').textContent=files.length+' gambar diunduh.';
+  if(!files.length){$('st').textContent='Tidak ada gambar yang bisa disimpan.';return}
+  await dlAll(files,'kolase-slide.zip','gambar');
 }
-$('pngall').textContent='Simpan semua slide (gambar)';
+$('pngall').textContent='Simpan semua slide (gambar, 1 file ZIP)';
 $('pngall').onclick=saveAllImages;
 
 /* ---------- 10. pemeriksaan sebelum ekspor ---------- */

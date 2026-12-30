@@ -34,7 +34,8 @@ const toBlob=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
 const toCanvas=async b=>{const i=await createImageBitmap(b),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return c};
 const blobOf=async(i,t)=>{if(i._v)return{v:1,blob:i.blob,a:i.a,b:i.b,dur:i.dur,tr:i.tr};const b=i._b||(i._b=await toBlob(i,t||'image/jpeg',.92));return(i.dur||i.tr)?{w:1,blob:b,dur:i.dur,tr:i.tr}:b};
 async function buildProj(){
-  slides[cur]=snap();
+  /* saat pratinjau aktif, cells milik slide yang sedang ditampilkan pratinjau, bukan slide aktif: jangan timpa slide aktif */
+  if(!window.PREV&&!busy) slides[cur]=snap();
   const P={cur,w:S.bw,h:S.bh,S:{fall:!!S.fall,fade:!!S.fade,safe:!!S.safe,beat:!!S.beat},fonts:CF,music:MUS?MUS.blob:null,m:MUS?{a:MUS.a,b:MUS.b,n:MUS.name}:null,slides:[],
     bg:BG?await blobOf(BG):null,fr:FR?await blobOf(FR,'image/png'):null,wm:WM?await blobOf(WM,'image/png'):null};
   G.forEach(k=>P.S[k]=S[k]);
