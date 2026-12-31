@@ -416,4 +416,14 @@
     TX('20 NOVEMBER 2026',.5,.565,.026,{f:'Jost',c:'#c9b27c'}),
     TX('TWO MOMENTS · ONE STORY',.5,.115,.021,{f:'Jost',c:'#ffffff',sh:.5}),
     TX('ANTARA KITA PHOTOGRAPHY',.5,.89,.019,{f:'Jost',c:'#ffffff',sh:.5})]);
+
+  /* 9. slide kosong yang saling menyambung: 2 slide dan 3 slide panorama tanpa teks dan hiasan */
+  const blankPano=n=>(w,h)=>{
+    const u=w/n,c=[];
+    for(let i=0;i<n;i++)c.push({x:i*u,y:0,w:u,h:h,f:1});
+    return{c,t:[]};
+  };
+  const BP={bg:'#ffffff',txt:'#1c1c1c',ac:'#b08a45',shape:'rect',bstyle:'none',fc:'#ffffff',fw:.018,trans:'slide',font:'Cormorant Garamond',bfont:'Jost',qfont:'Dancing Script',ls:.12};
+  B('pano2k','2 Slide Kosong Sambung',blankPano(2),{...BP,pano:2});
+  B('pano3k','3 Slide Kosong Sambung',blankPano(3),{...BP,pano:3});
 })();

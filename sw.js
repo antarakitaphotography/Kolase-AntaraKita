@@ -1,4 +1,4 @@
-const V='kolase-v42',PRE=['./','index.html','manifest.json','icon-192.png','icon-512.png','css/style.css','js/core.js','js/layouts2.js','js/layouts3.js','js/layouts4.js','js/layouts5.js','js/smart.js','js/ui.js','js/drop.js','js/carousel.js','js/audio.js','js/storage.js','js/extras.js','js/frames-data.js','js/frames.js','js/filter.js','js/bulk.js','js/mobile.js','js/hapus.js','js/picker.js','js/teks.js','js/preview.js'];
+const V='kolase-v43',PRE=['./','index.html','manifest.json','icon-192.png','icon-512.png','css/style.css','js/core.js','js/layouts2.js','js/layouts3.js','js/layouts4.js','js/layouts5.js','js/smart.js','js/ui.js','js/drop.js','js/carousel.js','js/audio.js','js/storage.js','js/extras.js','js/frames-data.js','js/frames.js','js/filter.js','js/bulk.js','js/mobile.js','js/hapus.js','js/picker.js','js/teks.js','js/preview.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

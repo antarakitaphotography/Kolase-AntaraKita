@@ -7,14 +7,13 @@
     '<button id="pvsnd" title="Suara musik">🔇</button>'+
     '<button id="pvstrip" title="Semua slide tampil memanjang dalam satu gambar">⛓ Memanjang</button>'+
     '<button id="pvedit" title="Seret teks, stiker, atau foto langsung di pratinjau">✎ Edit posisi</button>'+
-    '<button id="pvfit" title="Kecilkan semua slide agar muat di layar, atau perbesar untuk detail" hidden>⤢ Ringkas</button>'+
     '<button id="pvjoin" title="Gulir otomatis menyambung semua slide">▶ Gulir otomatis</button>'+
     '<button id="pvseam" title="Tampilkan batas slide">┆</button><button id="pvx" title="Tutup">✕</button></div></div>'+
     '<div id="pvmain"><button id="pvl" aria-label="Sebelumnya">‹</button><div id="pvwrap"><canvas id="pvc"></canvas><span id="pvcount"></span></div><button id="pvr" aria-label="Berikutnya">›</button></div>'+
     '<div id="pvdots"></div><div id="pvhint">Geser seperti di Instagram, atau tekan ⛓ Memanjang / ▶ Gulir otomatis untuk memeriksa sambungan antar slide</div>';
   document.body.appendChild(ov);
   const $p=id=>document.getElementById(id),vc=$p('pvc'),vx=vc.getContext('2d');
-  let F=[],DUR=[],SC={},BK=null,off=0,tgt=0,drag=null,PT=0,playing=true,seam=false,join=false,strip=false,stripFit=false,STRIP=null,raf=0,last=0,PM=null,wheelT=0;
+  let F=[],DUR=[],SC={},BK=null,off=0,tgt=0,drag=null,PT=0,playing=true,seam=false,join=false,strip=false,STRIP=null,sDirty=false,raf=0,last=0,PM=null,wheelT=0;
   const fDur=k=>{const f=F[k];return Math.max(.4,(DUR[f.s]||3)/(f.n||1))};
   const jump=k=>{if(strip)return;tgt=clamp(k,0,F.length-1);if(join){off=tgt;PT=0}};
 
@@ -34,31 +33,26 @@
     c.getContext('2d').drawImage(cv,0,0);
   }
   /* ukuran gambar memanjang: semua frame slide berjajar dalam satu gambar */
+  /* panorama utuh: semua bingkai selalu muat di layar, tanpa gulir ke samping */
   function stripBox(){
     const r=S.bw/S.bh,n=Math.max(1,F.length);
     const aw=Math.min(innerWidth-24,innerWidth>820?900:innerWidth),ah=Math.max(160,innerHeight-(innerWidth>820?190:170));
-    if(stripFit){
-      const fw=Math.min(aw/n,ah*r);
-      return{w:Math.max(120,Math.round(fw*n)),h:Math.max(60,Math.round(fw/r)),aw,ah};
-    }
-    /* mode detail: tinggi tiap slide penuh setinggi layar; bila total lebih lebar, geser ke samping */
-    const fw=Math.min(ah*r,aw);
+    const fw=Math.min(aw/n,ah*r);
     return{w:Math.max(120,Math.round(fw*n)),h:Math.max(60,Math.round(fw/r)),aw,ah};
   }
   function layoutWrap(){
-    const wrap=$p('pvwrap'),n=Math.max(1,F.length);
-    const aw=Math.min(innerWidth-24,innerWidth>820?900:innerWidth),ah=Math.max(160,innerHeight-(innerWidth>820?190:170));
-    const scroll=strip&&!stripFit;
-    wrap.style.overflowX=scroll?'auto':'';wrap.style.overflowY=scroll?'hidden':'';
-    wrap.style.maxWidth=scroll?aw+'px':'';wrap.style.maxHeight=scroll?ah+'px':'';
+    const wrap=$p('pvwrap');
+    wrap.style.overflowX='';wrap.style.overflowY='';wrap.style.maxWidth='';wrap.style.maxHeight='';
     $p('pvl').style.visibility=strip?'hidden':'';$p('pvr').style.visibility=strip?'hidden':'';
-    const fb=$p('pvfit');fb.hidden=!strip;fb.classList.toggle('on',scroll);fb.textContent=stripFit?'🔍 Detail':'⤢ Ringkas';
     info();
   }
   function info(){
     const n=Math.max(1,F.length);
-    if(edit){$p('pvinfo').textContent='Mode edit posisi: seret teks, stiker, atau foto. Cubit atau pakai roda mouse untuk zoom foto.';return}
-    if(strip)$p('pvinfo').textContent='Memanjang: '+n+' bingkai'+(stripFit?' · semua muat di layar':' · geser ke samping untuk melihat detail');
+    if(edit){
+      $p('pvinfo').textContent=strip?'Mode edit posisi panorama: ketuk salah satu bingkai untuk mengubahnya, lalu seret teks, stiker, atau foto. Cubit atau pakai roda mouse untuk zoom foto.':'Mode edit posisi: seret teks, stiker, atau foto. Cubit atau pakai roda mouse untuk zoom foto.';
+      return;
+    }
+    if(strip)$p('pvinfo').textContent='Memanjang: '+n+' bingkai · panorama utuh tanpa gulir';
     else $p('pvinfo').textContent=F.length+' bingkai dari '+slides.length+' slide';
   }
   function buildStrip(){
@@ -95,41 +89,59 @@
     layoutWrap();
   }
   /* ---------- mode edit posisi langsung di pratinjau ---------- */
-  const EP=new Map();const ZMIN=1,ZMAX=12;let edit=false,edrag=null,epinch=null,esel=-1;
+  const EP=new Map();const ZMIN=1,ZMAX=12;let edit=false,edrag=null,epinch=null,esel=-1,efi=0;
   const curFrame=()=>F[clamp(Math.round(off),0,F.length-1)];
-  /* siapkan slide yang sedang tampil agar kotak dan elemen bisa diuji dan diubah */
-  function prepEdit(){const f=curFrame();if(!f)return null;const si=f.s;useSlide(slides[si]);fit();draw(0);isel=-1;return{f,si}}
+  /* siapkan slide yang sedang tampil (atau bingkai ke-k saat panorama) agar kotak dan elemen bisa diuji dan diubah */
+  function prepEdit(k){
+    if(k==null)k=strip?efi:clamp(Math.round(off),0,F.length-1);
+    efi=clamp(k,0,Math.max(0,F.length-1));
+    const f=F[efi];if(!f)return null;const si=f.s;
+    useSlide(slides[si]);fit();draw(0);isel=-1;return{f,si,k:efi};
+  }
   function c2s(cx,cy,f){const b=vc.getBoundingClientRect();return[(cx-b.left)*S.bw/(b.width||1)+f.p*S.bw,(cy-b.top)*S.bh/(b.height||1),f]}
-  const p2s=e=>{const f=curFrame()||{p:0};return c2s(e.clientX,e.clientY,f)};
+  /* koordinat pointer ke kanvas slide; di mode panorama, bingkai dipilih dari posisi kiri-kanan */
+  function p2s(e,k){
+    const b=vc.getBoundingClientRect();
+    if(strip){
+      const n=Math.max(1,F.length),tx=(e.clientX-b.left)/(b.width||1)*n;
+      if(k==null)k=clamp(Math.floor(tx),0,n-1);
+      const f=F[clamp(k,0,n-1)];
+      return[(tx-k)*S.bw+(f?f.p*S.bw:0),(e.clientY-b.top)*S.bh/(b.height||1)];
+    }
+    const f=curFrame()||{p:0};
+    return[(e.clientX-b.left)*S.bw/(b.width||1)+f.p*S.bw,(e.clientY-b.top)*S.bh/(b.height||1)];
+  }
+  function frameAtX(cx){const b=vc.getBoundingClientRect(),n=Math.max(1,F.length);return clamp(Math.floor((cx-b.left)/(b.width||1)*n),0,n-1)}
   const dirty=()=>{if(typeof markDirty=='function')markDirty()};
   function setEdit(v){
     edit=v;edrag=null;epinch=null;esel=-1;EP.clear();
     $p('pvedit').classList.toggle('on',edit);
     if(edit){
-      if(strip){strip=false;stripFit=false;STRIP=null;$p('pvstrip').classList.remove('on');$p('pvdots').style.visibility=''}
       if(join){join=false;$p('pvjoin').classList.remove('on')}
       playing=false;$p('pvplay').textContent='▶';off=tgt=clamp(Math.round(off),0,F.length-1);
+      efi=strip?clamp(Math.round(off),0,F.length-1):0;
+      if(strip){sDirty=true;info()}
       sizeCanvas();
     }
     info();
   }
   function eDown(e){
     if(!edit||e.button>0)return;
-    const o=prepEdit();if(!o)return;
+    const o=prepEdit(strip?frameAtX(e.clientX):null);if(!o)return;
     EP.set(e.pointerId,[e.clientX,e.clientY]);
     try{vc.setPointerCapture(e.pointerId)}catch(_){}
     if(EP.size>=2){startPinch(o);return}
-    const[x,y]=p2s(e),ii=ihit(x,y);
-    if(ii>=0){const a=items[ii];isel=ii;esel=-1;edrag={k:'item',si:o.si,id:e.pointerId,idx:ii,dx:x-a.x*cv.width,dy:y-a.y*cv.height};return}
+    const[x,y]=p2s(e,efi),ii=ihit(x,y);
+    if(ii>=0){const a=items[ii];isel=ii;esel=-1;edrag={k:'item',si:o.si,fk:efi,id:e.pointerId,idx:ii,dx:x-a.x*cv.width,dy:y-a.y*cv.height};return}
     const i=hit(x,y);if(i<0||R[i].q){esel=-1;return}
     esel=i;const c=cells[i];
-    if(frameHit(i,x,y)||isFreeLayout())edrag={k:'mv',si:o.si,id:e.pointerId,from:i,x,y};
-    else edrag={k:'pan',si:o.si,id:e.pointerId,from:i,x,y,ox:c.ox||0,oy:c.oy||0};
+    if(frameHit(i,x,y)||isFreeLayout())edrag={k:'mv',si:o.si,fk:efi,id:e.pointerId,from:i,x,y};
+    else edrag={k:'pan',si:o.si,fk:efi,id:e.pointerId,from:i,x,y,ox:c.ox||0,oy:c.oy||0};
   }
   function startPinch(o){
     const pts=[...EP.values()],d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])||1;
     const mx=(pts[0][0]+pts[1][0])/2,my=(pts[0][1]+pts[1][1])/2;
-    const[x,y]=c2s(mx,my,o.f),i=hit(x,y);
+    const[x,y]=strip?p2s({clientX:mx,clientY:my},efi):c2s(mx,my,o.f);const i=hit(x,y);
     edrag=null;
     if(i<0||!cells[i]||!cells[i].imgs.length){epinch=null;return}
     const c=cells[i];esel=i;
@@ -143,14 +155,14 @@
       const c=cells[epinch.from],r=R[epinch.from];if(!c||!r)return;
       const d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
       c.zoom=clamp(epinch.z0*d/epinch.d0,ZMIN,ZMAX);
-      const b0=vc.getBoundingClientRect(),kx=S.bw/(b0.width||1),m=.6*c.zoom;
+      const b0=vc.getBoundingClientRect(),kx=strip?(S.bw/((b0.width||1)/Math.max(1,F.length))):S.bw/(b0.width||1),m=.6*c.zoom;
       c.ox=clamp(epinch.ox0+(mx-epinch.mx)*kx/r.w,-m,m);
       c.oy=clamp(epinch.oy0+(my-epinch.my)*kx/r.h,-m,m);
-      return;
+      sDirty=true;return;
     }
     if(!edrag||e.pointerId!==edrag.id)return;
-    const[x,y]=p2s(e);
-    if(edrag.k=='item'){const it=items[edrag.idx];if(it){it.x=clamp((x-edrag.dx)/cv.width,0,1);it.y=clamp((y-edrag.dy)/cv.height,0,1)}return}
+    const[x,y]=p2s(e,edrag.fk);
+    if(edrag.k=='item'){const it=items[edrag.idx];if(it){it.x=clamp((x-edrag.dx)/cv.width,0,1);it.y=clamp((y-edrag.dy)/cv.height,0,1)}sDirty=true;return}
     const i=edrag.from,r=R[i],c=cells[i];if(!r||!c)return;
     if(edrag.k=='pan'){
       const m=.6*(c.zoom||1);
@@ -159,26 +171,29 @@
       const g=c.g||(c.g={dx:0,dy:0,dw:0,dh:0});
       g.dx=clamp((g.dx||0)+(x-edrag.x)/cv.width,-.75,.75);g.dy=clamp((g.dy||0)+(y-edrag.y)/cv.height,-.75,.75);
     }
-    edrag.x=x;edrag.y=y;
+    edrag.x=x;edrag.y=y;sDirty=true;
   }
   function eUp(e){
     EP.delete(e.pointerId);
-    if(epinch){if(EP.size<2){epinch=null;edrag=null;dirty()}return}
+    if(epinch){if(EP.size<2){epinch=null;edrag=null;sDirty=true;dirty()}return}
     if(!edrag||e.pointerId!==edrag.id)return;
-    edrag=null;dirty();
+    edrag=null;sDirty=true;dirty();
   }
   function eWheel(e){
-    const o=prepEdit();if(!o)return;
-    const[x,y]=p2s(e),i=hit(x,y);
+    const o=prepEdit(strip?frameAtX(e.clientX):null);if(!o)return;
+    const[x,y]=p2s(e,efi),i=hit(x,y);
     if(i<0||!cells[i]||!cells[i].imgs.length)return;
-    const c=cells[i];c.zoom=clamp((c.zoom||1)*(e.deltaY<0?1.08:1/1.08),ZMIN,ZMAX);esel=i;dirty();
+    const c=cells[i];c.zoom=clamp((c.zoom||1)*(e.deltaY<0?1.08:1/1.08),ZMIN,ZMAX);esel=i;sDirty=true;dirty();
   }
   function drawEdit(vw,vh){
-    const f=curFrame();if(!f)return;
-    const sx=vw/S.bw,sy=vh/S.bh,xo=f.p*S.bw;
+    const st=strip&&edit;
+    const idx=st?efi:clamp(Math.round(off),0,F.length-1);
+    const f=F[idx];if(!f)return;
+    const n=Math.max(1,F.length),w=st?vw/n:vw,x0=st?idx*vw/n:0;
+    const sx=w/S.bw,sy=vh/S.bh,xo=f.p*S.bw;
     vx.save();vx.lineWidth=2.5;vx.setLineDash([8,6]);vx.strokeStyle='rgba(124,92,255,.95)';
-    if(esel>=0&&R[esel]&&!R[esel].hid&&cells[esel]&&cells[esel].imgs.length){const r=R[esel];vx.strokeRect((r.x-xo)*sx,r.y*sy,r.w*sx,r.h*sy)}
-    if(edrag&&edrag.k=='item'){const a=items[edrag.idx];if(a){const[hw,hh]=ibox(a);vx.translate((a.x*cv.width-xo)*sx,a.y*cv.height*sy);vx.rotate((a.r||0)*Math.PI/180);vx.strokeRect(-hw*sx,-hh*sy,hw*2*sx,hh*2*sy)}}
+    if(esel>=0&&R[esel]&&!R[esel].hid&&cells[esel]&&cells[esel].imgs.length){const r=R[esel];vx.strokeRect(x0+(r.x-xo)*sx,r.y*sy,r.w*sx,r.h*sy)}
+    if(edrag&&edrag.k=='item'){const a=items[edrag.idx];if(a){const[hw,hh]=ibox(a);vx.translate(x0+(a.x*cv.width-xo)*sx,a.y*cv.height*sy);vx.rotate((a.r||0)*Math.PI/180);vx.strokeRect(-hw*sx,-hh*sy,hw*2*sx,hh*2*sy)}}
     vx.restore();
   }
   function openPV(){
@@ -192,8 +207,8 @@
     VIDS.forEach(v=>{try{v.currentTime=v.a||0}catch(e){}});
     off=tgt=Math.max(0,F.findIndex(f=>f.s==BK.cur));
     PT=0;playing=true;$p('pvplay').textContent='⏸';seam=false;$p('pvseam').classList.remove('on');
-    join=false;$p('pvjoin').classList.remove('on');strip=false;stripFit=false;STRIP=null;$p('pvstrip').classList.remove('on');$p('pvdots').style.visibility='';
-    edit=false;edrag=null;epinch=null;esel=-1;EP.clear();$p('pvedit').classList.remove('on');
+    join=false;$p('pvjoin').classList.remove('on');strip=false;STRIP=null;$p('pvstrip').classList.remove('on');$p('pvdots').style.visibility='';
+    edit=false;edrag=null;epinch=null;esel=-1;efi=0;sDirty=false;EP.clear();$p('pvedit').classList.remove('on');
     $p('pvsnd').hidden=!MUS;setSnd(false);
     sizeCanvas();buildDots();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
   }
@@ -201,9 +216,9 @@
     if(!window.PREV)return;
     cancelAnimationFrame(raf);setSnd(false);
     S.bw=BK.bw;S.bh=BK.bh;exporting=BK.exp;window.PREV=false;SC={};
-    strip=false;stripFit=false;join=false;STRIP=null;$p('pvstrip').classList.remove('on');$p('pvjoin').classList.remove('on');$p('pvdots').style.visibility='';
-    edit=false;edrag=null;epinch=null;esel=-1;EP.clear();$p('pvedit').classList.remove('on');
-    layoutWrap();const w0=$p('pvwrap');w0.scrollLeft=0;w0.style.maxWidth='';w0.style.maxHeight='';w0.style.overflowX='';w0.style.overflowY='';
+    strip=false;join=false;STRIP=null;sDirty=false;$p('pvstrip').classList.remove('on');$p('pvjoin').classList.remove('on');$p('pvdots').style.visibility='';
+    edit=false;edrag=null;epinch=null;esel=-1;efi=0;EP.clear();$p('pvedit').classList.remove('on');
+    layoutWrap();
     ov.hidden=true;document.body.style.overflow='';
     VIDS.forEach(v=>{if(!v.paused)v.pause()});
     load(BK.cur);
@@ -222,11 +237,13 @@
     /* mode memanjang: satu gambar berisi semua slide, tanpa gulir otomatis */
     if(strip){
       VIDS.forEach(v=>{if(!v.paused)v.pause()});
+      if(edit&&sDirty){sDirty=false;buildStrip();prepEdit(efi)}
       const vw=vc.width,vh=vc.height,n=Math.max(1,F.length);
       vx.fillStyle='#000';vx.fillRect(0,0,vw,vh);
       if(STRIP)vx.drawImage(STRIP,0,0,vw,vh);
       if(seam&&n>1){vx.save();vx.strokeStyle='rgba(255,92,147,.9)';vx.lineWidth=2;vx.setLineDash([8,6]);for(let k=1;k<n;k++){const x=Math.round(k*vw/n);vx.beginPath();vx.moveTo(x,0);vx.lineTo(x,vh);vx.stroke()}vx.restore()}
-      $p('pvcount').textContent='Semua';
+      if(edit)drawEdit(vw,vh);
+      $p('pvcount').textContent=edit?'Edit':'Semua';
       raf=requestAnimationFrame(tick);
       return;
     }
@@ -255,17 +272,11 @@
   }
   /* geser dengan jari atau mouse, seperti Instagram */
   vc.onpointerdown=e=>{
-    if(strip){
-      if(stripFit)return;
-      const wrap=$p('pvwrap');
-      drag={sx:e.clientX,sy:e.clientY,sl:wrap.scrollLeft,st:wrap.scrollTop,scroll:true};
-      vc.style.cursor='grabbing';vc.setPointerCapture(e.pointerId);return;
-    }
+    if(strip)return;
     drag={x:e.clientX,off,base:Math.round(off),lx:e.clientX,lt:e.timeStamp,v:0};vc.setPointerCapture(e.pointerId);
   };
   vc.onpointermove=e=>{
     if(!drag)return;
-    if(drag.scroll){const wrap=$p('pvwrap');wrap.scrollLeft=drag.sl-(e.clientX-drag.sx);wrap.scrollTop=drag.st-(e.clientY-drag.sy);return}
     const w=vc.getBoundingClientRect().width,dt=Math.max(1,e.timeStamp-drag.lt);
     off=drag.off-(e.clientX-drag.x)/w;
     const over=off<0?off:off>F.length-1?off-(F.length-1):0;if(over)off-=over*.6;
@@ -273,13 +284,12 @@
   };
   const up=()=>{
     if(!drag)return;
-    if(drag.scroll){drag=null;vc.style.cursor='';return}
     const v=-drag.v,b=drag.base;drag=null;
     if(join){tgt=clamp(off,0,F.length-1);return}
     tgt=clamp(clamp(Math.round(off+v*.22),b-1,b+1),0,F.length-1);
   };
   vc.onpointerup=up;vc.onpointercancel=up;
-  vc.onwheel=e=>{if(strip){e.preventDefault();if(!stripFit){const wrap=$p('pvwrap'),d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;wrap.scrollLeft+=d}return}e.preventDefault();const n=performance.now();if(n-wheelT<260)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<4)return;wheelT=n;jump(Math.round(join?off:tgt)+(d>0?1:-1))};
+  vc.onwheel=e=>{if(strip){e.preventDefault();return}e.preventDefault();const n=performance.now();if(n-wheelT<260)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<4)return;wheelT=n;jump(Math.round(join?off:tgt)+(d>0?1:-1))};
   $p('pvl').onclick=()=>jump(Math.round(join?off:tgt)-1);
   $p('pvr').onclick=()=>jump(Math.round(join?off:tgt)+1);
   $p('pvx').onclick=closePV;
@@ -297,24 +307,19 @@
   /* pilihan 1: semua slide langsung tampil memanjang dalam satu gambar */
   $p('pvstrip').onclick=()=>{
     if(edit)setEdit(false);
-    strip=!strip;stripFit=false;STRIP=null;
+    strip=!strip;STRIP=null;sDirty=false;
     $p('pvstrip').classList.toggle('on',strip);
     if(strip){join=false;$p('pvjoin').classList.remove('on');if(!seam){seam=true;$p('pvseam').classList.add('on')}}
     $p('pvdots').style.visibility=strip?'hidden':'';
-    drag=null;vc.style.cursor='';sizeCanvas();$p('pvwrap').scrollLeft=0;
+    drag=null;vc.style.cursor='';sizeCanvas();
     if(strip)buildStrip();
     info();
     last=performance.now();
   };
-  /* ringkas (semua muat) atau detail (geser ke samping) untuk mode memanjang */
-  $p('pvfit').onclick=()=>{
-    if(!strip)return;
-    stripFit=!stripFit;STRIP=null;sizeCanvas();buildStrip();$p('pvwrap').scrollLeft=0;last=performance.now();info();
-  };
   /* pilihan 2: gulir otomatis menyambung semua slide */
   $p('pvjoin').onclick=()=>{
     if(edit)setEdit(false);
-    if(strip){strip=false;stripFit=false;STRIP=null;$p('pvstrip').classList.remove('on');$p('pvdots').style.visibility='';sizeCanvas()}
+    if(strip){strip=false;STRIP=null;sDirty=false;$p('pvstrip').classList.remove('on');$p('pvdots').style.visibility='';sizeCanvas()}
     join=!join;$p('pvjoin').classList.toggle('on',join);
     if(join){seam=true;$p('pvseam').classList.add('on');tgt=off}else{tgt=clamp(Math.round(off),0,F.length-1)}
     last=performance.now();
@@ -327,5 +332,5 @@
     else if(e.key=='ArrowLeft')jump(Math.round(join?off:tgt)-1);
     else if(e.key==' '){e.preventDefault();$p('pvplay').click()}
   });
-  addEventListener('resize',()=>{if(!window.PREV)return;sizeCanvas();if(strip)buildStrip()});
+  addEventListener('resize',()=>{if(!window.PREV)return;sizeCanvas();if(strip){buildStrip();if(edit)sDirty=true}});
 })();
