@@ -214,12 +214,13 @@ $('clr').onclick=()=>{Object.assign(cells[sel],{imgs:[],zoom:1,ox:0,oy:0});ui()}
 $('file').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';let k=0;
   if(spread=='auto'){for(let j=0;j<R.length;j++)Object.assign(cells[j],{imgs:[],zoom:1,ox:0,oy:0});S.stag=S.hold/4;$('stag').value=S.stag;sel=0}
-  const bad=[];
+  const bad=[],free=isFreeLayout(),toSel=free&&!spread&&cells[sel].imgs.length>0;let done=0;
   for(const f of fs){
     const im=f.type.startsWith('video/')?await loadVideo(f):await loadImg(f);if(!im){bad.push(f.name);continue}
-    const i=spread?(spread=='auto'?k++%R.length:(sel+k++)%R.length):(isFreeLayout()?freeSlot():sel);cells[i].imgs.push(im);
+    const i=spread?(spread=='auto'?k++%R.length:(sel+k++)%R.length):(free?(toSel?sel:freeSlot()):sel);cells[i].imgs.push(im);done++;
   }
   ui();
+  if(free&&!spread&&toSel&&done)$('st').textContent=done+' foto ditambahkan ke kotak '+(sel+1)+'. Foto berganti bergiliran dengan transisi (slideshow).';
   if(bad.length)alert('File ini tidak bisa dibaca (format tidak didukung HP atau browser ini):\n'+bad.join('\n')+'\n\nUntuk video, coba MP4 (H.264).');
 };
 /* item di kotak: foto dan video, urutan, dan trim */

@@ -35,9 +35,14 @@
     if(!imgs.length){if(bad.length)badMsg(bad);return}
     const n=Math.max(1,R.length),start=startIdx(i),free=typeof isFreeLayout=='function'&&isFreeLayout();
     if(free){
-      /* kanvas bebas: isi kotak yang masih kosong dulu */
-      const empty=[];for(let j=0;j<cells.length;j++)if(!cells[j].imgs.length)empty.push(j);
-      imgs.forEach((im,k)=>{const j=k<empty.length?empty[k]:start;(cells[j]||cells[0]).imgs.push(im)});
+      if(i>=0){
+        /* kanvas bebas: lepas tepat di kotak = semua foto masuk kotak itu, jadi slideshow */
+        imgs.forEach(im=>{(cells[i]||cells[0]).imgs.push(im)});
+      }else{
+        /* lepas di area kosong kanvas: isi kotak yang masih kosong dulu */
+        const empty=[];for(let j=0;j<cells.length;j++)if(!cells[j].imgs.length)empty.push(j);
+        imgs.forEach((im,k)=>{const j=k<empty.length?empty[k]:start;(cells[j]||cells[0]).imgs.push(im)});
+      }
     }else if(imgs.length==1){
       (cells[start]||cells[0]).imgs.push(imgs[0]);
     }else{
